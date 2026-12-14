@@ -1,0 +1,127 @@
+# BioAgent 应用市场（专家/技能/连接器）——完全独立部署
+# 自带 postgres + minio，与主栈（bioagent）零共享；也可经环境变量指向外部实例。
+# 启动：cd biomarket && docker compose up -d --build
+# 访问：门户 :5194 · 开发者后台 :5195 · 管理后台 :5196（admin/biomarket_admin123）· API :8030/docs
+
+services:
+  biomarket-postgres:
+    image: postgres:16-alpine
+    container_name: biomarket-postgres
+    environment:
+      - TZ=Asia/Shanghai
+      - POSTGRES_USER=${BIOMARKET_PG_USER:-biomarket}
+      - POSTGRES_PASSWORD=${BIOMARKET_PG_PASS:-biomarket_pass}
+      - POSTGRES_DB=${BIOMARKET_PG_DB:-biomarket}
+    restart: unless-stopped
+    ports:
+      - '${BIOMARKET_PG_PORT:-5434}:5432'
+    volumes:
+      - biomarket_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER:-biomarket}']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  biomarket-minio:
+    image: minio/minio:latest
+    container_name: biomarket-minio
+    command: server /data --console-address ":9001"
+    environment:
+      - TZ=Asia/Shanghai
+      - MINIO_ROOT_USER=${BIOMARKET_MINIO_USER:-biomarket}
+      - MINIO_ROOT_PASSWORD=${BIOMARKET_MINIO_PASS:-biomarket_minio_pass}
+    restart: unless-stopped
+    ports:
+      - '${BIOMARKET_MINIO_PORT:-9004}:9000'
+      - '${BIOMARKET_MINIO_CONSOLE_PORT:-9005}:9001'
+    volumes:
+      - biomarket_minio:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://127.0.0.1:9000/minio/health/live']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  biomarket-backend:
+    build:
+      context: ./backend
+    image: bioagent-biomarket-backend:latest
+    container_name: biomarket-backend
+    environment:
+      - TZ=Asia/Shanghai
+      - DATABASE_URL=postgresql+asyncpg://${BIOMARKET_PG_USER:-biomarket}:${BIOMARKET_PG_PASS:-biomarket_pass}@biomarket-postgres:5432/${BIOMARKET_PG_DB:-biomarket}
+      - MINIO_ENDPOINT=biomarket-minio:9000
+      - MINIO_ACCESS_KEY=${BIOMARKET_MINIO_USER:-biomarket}
+      - MINIO_SECRET_KEY=${BIOMARKET_MINIO_PASS:-biomarket_minio_pass}
+      - MINIO_BUCKET=biomarket
+      - JWT_SECRET=${BIOMARKET_JWT_SECRET:-biomarket-dev-secret-change-me}
+      - BIOMARKET_ADMIN_USERNAME=${BIOMARKET_ADMIN_USERNAME:-admin}
+      - BIOMARKET_ADMIN_PASSWORD=${BIOMARKET_ADMIN_PASSWORD:-biomarket_admin123}
+      # 门户公开地址（安装链接/分享链接拼接；生产改为实际域名）
+      - BIOMARKET_PUBLIC_URL=${BIOMARKET_PUBLIC_URL:-http://localhost:5194}
+    restart: unless-stopped
+    ports:
+      - '${BIOMARKET_BACKEND_PORT:-8030}:8000'
+    volumes:
+      - ./backend:/app
+    depends_on:
+      biomarket-postgres:
+        condition: service_healthy
+      biomarket-minio:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', 'http://127.0.0.1:8000/api/v1/health']
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  biomarket-frontend:
+    image: nginx:alpine
+    container_name: biomarket-frontend
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+    ports:
+      - '${BIOMARKET_PORTAL_PORT:-5194}:80'
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      biomarket-backend:
+        condition: service_healthy
+
+  biomarket-developer:
+    image: nginx:alpine
+    container_name: biomarket-developer
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+    ports:
+      - '${BIOMARKET_DEV_PORT:-5195}:80'
+    volumes:
+      - ./developer/dist:/usr/share/nginx/html:ro
+      - ./developer/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      biomarket-backend:
+        condition: service_healthy
+
+  biomarket-admin:
+    image: nginx:alpine
+    container_name: biomarket-admin
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+    ports:
+      - '${BIOMARKET_ADMIN_PORT:-5196}:80'
+    volumes:
+      - ./admin/dist:/usr/share/nginx/html:ro
+      - ./admin/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      biomarket-backend:
+        condition: service_healthy
+
+volumes:
+  biomarket_pgdata:
+  biomarket_minio:
