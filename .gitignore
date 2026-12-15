@@ -4,6 +4,6 @@ node_modules/
 dist/
 __pycache__/
 .venv/
-#.env
+.env
 .idea
 .DS_Store

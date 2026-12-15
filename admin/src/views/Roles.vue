@@ -2,7 +2,8 @@
   <div>
     <div class="bar">
       <h2 class="pg-title">角色权限</h2>
-      <el-button type="primary" style="margin-left: auto" @click="openEdit(null)">＋ 新建角色</el-button>
+      <span class="spacer"></span>
+      <el-button type="primary" :icon="Plus" @click="openEdit(null)">新建角色</el-button>
     </div>
 
     <el-card shadow="never" class="tbl-card">
@@ -33,7 +34,7 @@
     </el-card>
 
     <!-- 新建/编辑角色 -->
-    <el-dialog v-model="editing" :title="editRow?.id ? '编辑角色' : '新建角色'" width="560px" destroy-on-close>
+    <el-dialog v-model="editing" :title="editRow?.id ? '编辑角色' : '新建角色'" width="min(560px, 94vw)" destroy-on-close>
       <el-form label-width="80px">
         <el-form-item label="角色码"><el-input v-model="form.code" :disabled="!!editRow?.id" placeholder="英文小写，如 ops" /></el-form-item>
         <el-form-item label="名称"><el-input v-model="form.name" /></el-form-item>
@@ -63,6 +64,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
 import { createRole, deleteRole, getPermCatalog, listRoles, updateRole } from '../api'
 
 const rows = ref([])
@@ -137,11 +139,8 @@ onMounted(() => { load(); loadCatalog() })
 </script>
 
 <style scoped>
-.bar { display: flex; align-items: center; margin-bottom: 14px; }
-.pg-title { font-size: 18px; font-weight: 640; color: #171a23; margin: 0; }
-.tbl-card { border-radius: 14px; }
-.perm-box { border: 1px solid #e7e9f0; border-radius: 10px; padding: 10px 14px; width: 100%; max-height: 300px; overflow-y: auto; }
+.perm-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; width: 100%; max-height: 300px; overflow-y: auto; }
 .perm-grp { margin-bottom: 8px; }
-.perm-grp-t { font-size: 12px; font-weight: 620; color: #4a5162; margin-bottom: 2px; }
-.perm-code { font-size: 11px; color: #98a1b0; margin-left: 6px; font-family: monospace; }
+.perm-grp-t { font-size: 12px; font-weight: 620; color: var(--ink-2); margin-bottom: 2px; }
+.perm-code { font-size: 11px; color: var(--ink-3); margin-left: 6px; font-family: 'SF Mono', Menlo, monospace; }
 </style>

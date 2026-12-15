@@ -1,15 +1,15 @@
 <template>
   <div>
-    <div class="mb-5 flex items-center gap-1 border-b border-line">
+    <div class="mb-5 flex items-center gap-1 overflow-x-auto border-b border-line">
       <button
         v-for="t in tabs"
         :key="t.key"
-        class="-mb-px border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
+        class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
         :class="kind === t.key ? 'border-brand text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'"
         @click="kind = t.key"
       >{{ t.label }}（{{ items[t.key]?.length ?? 0 }}）</button>
       <button
-        class="ml-auto rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark"
+        class="ml-auto shrink-0 whitespace-nowrap rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark"
         @click="openEdit(null)"
       >＋ 发布{{ tabs.find(t => t.key === kind)?.label }}</button>
     </div>
@@ -24,7 +24,7 @@
       <div
         v-for="it in items[kind]"
         :key="it.id"
-        class="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition hover:border-brand/50 hover:shadow-md"
+        class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-brand/50 hover:shadow-md sm:flex-row sm:items-center sm:gap-4"
       >
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
@@ -41,7 +41,7 @@
             slug: <span class="font-mono">{{ it.slug }}</span> · ⬇ {{ it.usage_count }} · {{ it.price ? `¥${it.price}` : '免费' }}
           </div>
         </div>
-        <div class="flex shrink-0 flex-wrap justify-end gap-1.5">
+        <div class="flex shrink-0 flex-wrap gap-1.5 sm:justify-end">
           <label class="btn-line">
             {{ uploading === it.id ? '上传中…' : '上传安装包' }}
             <input type="file" accept=".zip" class="hidden" :disabled="uploading === it.id" @change="(e) => doUpload(it, e)" />

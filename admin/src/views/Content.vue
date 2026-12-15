@@ -2,16 +2,16 @@
   <div>
     <div class="bar">
       <h2 class="pg-title">{{ kindLabel }}</h2>
+      <span class="spacer"></span>
       <el-input
         v-model="q"
         placeholder="搜索名称/开发者…"
         clearable
-        style="width: 240px; margin-left: auto"
+        class="search"
+        :prefix-icon="Search"
         @keydown.enter="load(1)"
         @clear="load(1)"
-      >
-        <template #prefix>🔍</template>
-      </el-input>
+      />
     </div>
 
     <el-card shadow="never" class="tbl-card">
@@ -57,7 +57,7 @@
       </div>
     </el-card>
 
-    <el-dialog v-model="editing" :title="`编辑 ${kindLabel}`" width="620px" destroy-on-close>
+    <el-dialog v-model="editing" :title="`编辑 ${kindLabel}`" width="min(620px, 94vw)" destroy-on-close>
       <el-form label-width="100px" label-position="left">
         <el-form-item v-for="f in editableFields" :key="f.key" :label="f.label">
           <el-input v-if="f.json" v-model="editJson[f.key]" type="textarea" :rows="3" :placeholder="f.json" style="font-family: monospace" />
@@ -76,6 +76,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import { deleteRow, listRows, setStatus, updateRow } from '../api'
 
 const route = useRoute()
@@ -235,9 +236,8 @@ onMounted(() => load(1))
 </script>
 
 <style scoped>
-.bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.pg-title { font-size: 18px; font-weight: 640; color: #171a23; margin: 0; }
-.tbl-card { border-radius: 14px; }
-.ft { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
-.muted { font-size: 12px; color: #98a1b0; }
+.search { width: 240px; max-width: 100%; }
+@media (max-width: 640px) {
+  .search { width: 100%; }
+}
 </style>

@@ -2,14 +2,14 @@
   <div class="min-h-screen">
     <header class="border-b border-line bg-white">
       <div class="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3.5">
-        <span class="text-[16px] font-bold tracking-tight">🛠 开发者中心</span>
-        <span class="hidden text-xs text-ink-3 sm:inline">BioAgent 应用市场</span>
+        <span class="whitespace-nowrap text-[16px] font-bold tracking-tight">🛠 开发者中心</span>
+        <span class="hidden text-xs text-ink-3 md:inline">BioAgent 应用市场</span>
         <span class="flex-1"></span>
         <template v-if="me">
           <router-link to="/" class="nav-lk">我的作品</router-link>
           <router-link to="/profile" class="nav-lk">我的资料</router-link>
-          <span class="text-xs text-ink-3">👤 {{ me.nickname || me.username }}</span>
-          <button class="rounded-lg border border-line px-3 py-1.5 text-xs text-ink-2 transition hover:border-brand hover:text-brand" @click="logout">退出</button>
+          <span class="hidden whitespace-nowrap text-xs text-ink-3 sm:inline">👤 {{ me.nickname || me.username }}</span>
+          <button class="whitespace-nowrap rounded-lg border border-line px-3 py-1.5 text-xs text-ink-2 transition hover:border-brand hover:text-brand" @click="logout">退出</button>
         </template>
       </div>
     </header>

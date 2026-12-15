@@ -1,8 +1,10 @@
 <template>
   <div>
-    <h2 class="pg-title">邮件配置</h2>
+    <div class="bar">
+      <h2 class="pg-title">邮件配置</h2>
+    </div>
     <el-row :gutter="16">
-      <el-col :span="12">
+      <el-col :xs="24" :md="12">
         <el-card shadow="never" class="c">
           <template #header><b>SMTP 服务（环境变量配置）</b></template>
           <el-descriptions :column="1" border size="small">
@@ -23,13 +25,13 @@
             </el-descriptions-item>
           </el-descriptions>
           <p class="tip">
-            修改方式：biomarket/docker-compose.yml 的 market-backend 环境变量
+            修改方式：biomarket/.env（或 docker-compose.yml 的 biomarket-backend 环境变量）
             （SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / SMTP_FROM / ERROR_NOTIFY_TO），
             改后 <code>docker compose up -d</code> 重建后端。
           </p>
         </el-card>
       </el-col>
-      <el-col :span="12">
+      <el-col :xs="24" :md="12">
         <el-card shadow="never" class="c">
           <template #header><b>测试发送</b></template>
           <el-form label-width="80px" style="max-width: 380px">
@@ -85,8 +87,7 @@ async function send() {
 </script>
 
 <style scoped>
-.pg-title { font-size: 18px; font-weight: 640; color: #171a23; margin: 0 0 16px; }
-.c { border-radius: 14px; }
-.tip { font-size: 12px; color: #98a1b0; margin-top: 12px; line-height: 1.7; }
+.c { margin-bottom: 16px; }
+.tip { font-size: 12px; color: var(--ink-3); margin-top: 12px; line-height: 1.7; }
 .tip code { background: #f0f1f5; padding: 1px 6px; border-radius: 4px; }
 </style>

@@ -1,8 +1,8 @@
 <template>
   <div>
     <!-- Hero -->
-    <div class="py-10 text-center">
-      <h1 class="text-[28px] font-bold tracking-tight">
+    <div class="py-8 text-center sm:py-12">
+      <h1 class="text-2xl font-bold tracking-tight sm:text-[28px]">
         发现<span class="text-brand">专家</span>、<span class="text-brand">技能</span>与<span class="text-brand">连接器</span>
       </h1>
       <p class="mt-2 text-sm text-ink-3">BioAgent OS 能力市场 —— 一键安装到你的平台</p>
@@ -18,17 +18,17 @@
     </div>
 
     <!-- Tabs + 领域筛选 -->
-    <div class="mb-5 flex items-center gap-1 border-b border-line">
+    <div class="mb-5 flex items-center gap-1 overflow-x-auto border-b border-line">
       <button
         v-for="t in tabs"
         :key="t.key"
-        class="-mb-px border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
+        class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
         :class="kind === t.key ? 'border-brand text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'"
         @click="kind = t.key; load(1)"
       >{{ t.label }}</button>
       <select
         v-model="domain"
-        class="ml-auto rounded-lg border border-line bg-white px-3 py-1.5 text-xs text-ink-2 outline-none focus:border-brand"
+        class="ml-auto shrink-0 rounded-lg border border-line bg-white px-3 py-1.5 text-xs text-ink-2 outline-none focus:border-brand"
         @change="load(1)"
       >
         <option value="">全部领域</option>

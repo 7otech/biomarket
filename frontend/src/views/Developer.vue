@@ -3,9 +3,9 @@
     <router-link to="/" class="text-xs text-ink-3 hover:text-brand">‹ 返回市场</router-link>
 
     <!-- 开发者名片 -->
-    <div class="mt-3 flex items-center gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm">
-      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-violet-50 text-2xl">👤</span>
-      <div class="min-w-0 flex-1">
+    <div class="mt-3 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm">
+      <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-violet-50 text-2xl">👤</span>
+      <div class="min-w-0 flex-1 basis-56">
         <h1 class="text-xl font-bold">{{ dev.nickname || dev.username }}</h1>
         <div class="mt-1 flex flex-wrap gap-3 text-xs text-ink-3">
           <span>@{{ dev.username }}</span>
@@ -14,7 +14,7 @@
         </div>
         <p v-if="dev.bio" class="mt-2 text-[13px] leading-relaxed text-ink-2">{{ dev.bio }}</p>
       </div>
-      <div class="flex shrink-0 gap-4 text-center">
+      <div class="flex shrink-0 gap-6 text-center max-sm:w-full max-sm:justify-around max-sm:border-t max-sm:border-line max-sm:pt-4">
         <div>
           <div class="text-xl font-bold text-brand">{{ totalItems }}</div>
           <div class="text-[11px] text-ink-3">作品</div>

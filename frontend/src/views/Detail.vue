@@ -4,12 +4,12 @@
 
     <!-- 头部卡片 -->
     <div class="rounded-2xl border border-line bg-white p-6 shadow-sm">
-      <div class="flex items-start gap-4">
+      <div class="flex flex-wrap items-start gap-4">
         <span
           class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl"
           :class="{ 'bg-violet-50': kind === 'experts', 'bg-amber-50': kind === 'skills', 'bg-cyan-50': kind === 'connectors' }"
         >{{ kindIcon }}</span>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 basis-60">
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl font-bold tracking-tight">{{ item.name }}</h1>
             <span class="rounded-full bg-violet-50 px-2 py-0.5 text-[10.5px] font-semibold text-brand">v{{ item.version }}</span>
@@ -22,13 +22,13 @@
             · ⬇ {{ item.usage_count }} 次安装 · 更新于 {{ fmtDate(item.updated_at) }}
           </div>
         </div>
-        <div class="flex shrink-0 gap-2">
+        <div class="flex shrink-0 gap-2 max-sm:w-full">
           <button
-            class="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark"
+            class="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark max-sm:flex-1"
             @click="installOpen = true"
           >⬇ 安装</button>
           <button
-            class="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-2 transition hover:border-brand hover:text-brand"
+            class="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-2 transition hover:border-brand hover:text-brand max-sm:flex-1"
             @click="share"
           >🔗 分享</button>
         </div>

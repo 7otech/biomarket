@@ -2,7 +2,8 @@
   <div>
     <div class="bar">
       <h2 class="pg-title">管理员</h2>
-      <el-button type="primary" style="margin-left: auto" @click="openCreate">＋ 新建管理员</el-button>
+      <span class="spacer"></span>
+      <el-button type="primary" :icon="Plus" @click="openCreate">新建管理员</el-button>
     </div>
 
     <el-card shadow="never" class="tbl-card">
@@ -38,7 +39,7 @@
     </el-card>
 
     <!-- 新建 -->
-    <el-dialog v-model="creating" title="新建管理员" width="460px" destroy-on-close>
+    <el-dialog v-model="creating" title="新建管理员" width="min(460px, 94vw)" destroy-on-close>
       <el-form label-width="80px">
         <el-form-item label="用户名"><el-input v-model="createForm.username" placeholder="≥3 字符" /></el-form-item>
         <el-form-item label="密码"><el-input v-model="createForm.password" type="password" show-password placeholder="≥6 位" /></el-form-item>
@@ -58,7 +59,7 @@
     </el-dialog>
 
     <!-- 编辑 -->
-    <el-dialog v-model="editing" title="编辑管理员" width="460px" destroy-on-close>
+    <el-dialog v-model="editing" title="编辑管理员" width="min(460px, 94vw)" destroy-on-close>
       <el-form label-width="80px">
         <el-form-item label="昵称"><el-input v-model="editForm.nickname" /></el-form-item>
         <el-form-item label="邮箱"><el-input v-model="editForm.email" /></el-form-item>
@@ -80,6 +81,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Plus } from '@element-plus/icons-vue'
 import { createAdmin, listAdmins, listRoles, resetAdminPassword, updateAdmin } from '../api'
 
 const rows = ref([])
@@ -187,7 +189,4 @@ onMounted(() => { load(); loadRoles() })
 </script>
 
 <style scoped>
-.bar { display: flex; align-items: center; margin-bottom: 14px; }
-.pg-title { font-size: 18px; font-weight: 640; color: #171a23; margin: 0; }
-.tbl-card { border-radius: 14px; }
 </style>

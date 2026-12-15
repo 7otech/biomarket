@@ -1,6 +1,6 @@
 <template>
-  <div class="flex justify-center pt-16">
-    <div class="flex w-[380px] flex-col gap-4 rounded-2xl border border-line bg-white p-7 shadow-sm">
+  <div class="flex justify-center px-4 pt-10 sm:pt-16">
+    <div class="flex w-full max-w-[400px] flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-7">
       <div class="text-center">
         <div class="text-3xl">🛠</div>
         <h1 class="mt-2 text-lg font-bold">{{ mode === 'login' ? '开发者登录' : '注册开发者账号' }}</h1>
@@ -34,7 +34,7 @@
 
     <!-- 忘记密码：邮箱验证码重置 -->
     <div v-if="forgotOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4" @click.self="forgotOpen = false">
-      <div class="flex w-[380px] flex-col gap-3 rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="flex w-full max-w-[400px] flex-col gap-3 rounded-2xl bg-white p-6 shadow-2xl">
         <h3 class="text-base font-bold">重置密码</h3>
         <template v-if="!codeSent">
           <p class="text-xs text-ink-3">输入注册邮箱，我们发送 6 位验证码（10 分钟有效）</p>

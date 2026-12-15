@@ -2,13 +2,13 @@
   <div class="min-h-screen">
     <header class="sticky top-0 z-20 border-b border-line bg-white/80 backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5">
-        <router-link to="/" class="text-[17px] font-bold tracking-tight hover:no-underline">
+        <router-link to="/" class="whitespace-nowrap text-[17px] font-bold tracking-tight hover:no-underline">
           <span class="mr-1">🧬</span>BioAgent <span class="text-brand">应用市场</span>
         </router-link>
-        <span class="hidden text-xs text-ink-3 sm:inline">专家 · 技能 · 连接器</span>
+        <span class="hidden text-xs text-ink-3 md:inline">专家 · 技能 · 连接器</span>
         <span class="flex-1"></span>
         <a
-          class="rounded-lg border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink-2 transition hover:border-brand hover:text-brand"
+          class="whitespace-nowrap rounded-lg border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink-2 transition hover:border-brand hover:text-brand"
           :href="devUrl"
           target="_blank"
         >开发者入驻 →</a>

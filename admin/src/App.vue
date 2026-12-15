@@ -1,33 +1,78 @@
 <template>
-  <div class="layout">
-    <!-- 左侧菜单（分组导航） -->
+  <!-- 登录页不套后台壳 -->
+  <router-view v-if="isLogin" />
+
+  <div v-else class="layout">
+    <!-- 桌面侧边栏 -->
     <aside class="side">
-      <div class="brand">⚙ 市场管理后台</div>
-      <el-menu :default-active="activeMenu" router class="menu">
-        <el-menu-item index="/dashboard">📊 概览</el-menu-item>
-        <el-menu-item-group v-for="g in menuGroups" :key="g.title">
-          <template #title>
-            <span class="grp">{{ g.title }}</span>
-          </template>
-          <el-menu-item v-for="m in g.items" :key="m.path" :index="m.path" :disabled="m.perm && !hasPerm(m.perm)">
-            {{ m.icon }} {{ m.label }}
-          </el-menu-item>
-        </el-menu-item-group>
-      </el-menu>
-      <div class="side-ft">
-        <div class="me">
-          <div class="me-name">👤 {{ me?.nickname || me?.username || '—' }}</div>
-          <div class="me-role">{{ me?.role === 'super' ? '超级管理员' : me?.role }}</div>
+      <div class="brand">
+        <span class="brand-mark">B</span>
+        <div class="brand-txt">
+          <b>BioAgent 应用市场</b>
+          <span>运营管理后台</span>
         </div>
-        <el-button size="small" plain style="width: 100%" @click="pwdOpen = true">修改密码</el-button>
-        <el-button size="small" plain style="width: 100%; margin: 6px 0 0" @click="logout">退出登录</el-button>
+      </div>
+      <SideNav :me="me" />
+      <div class="side-ft">
+        <el-dropdown trigger="click" placement="top-end" @command="onUserCmd">
+          <button class="me" type="button">
+            <span class="avatar">{{ avatarText }}</span>
+            <span class="me-txt">
+              <b>{{ me?.nickname || me?.username || '—' }}</b>
+              <i>{{ me?.role === 'super' ? '超级管理员' : me?.role || ' ' }}</i>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="pwd">修改密码</el-dropdown-item>
+              <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </aside>
-    <main class="main">
-      <router-view :key="$route.fullPath" />
-    </main>
 
-    <el-dialog v-model="pwdOpen" title="修改密码" width="420px">
+    <!-- 移动端抽屉菜单 -->
+    <el-drawer v-model="drawer" direction="ltr" size="260px" :with-header="false" class="nav-drawer">
+      <div class="brand">
+        <span class="brand-mark">B</span>
+        <div class="brand-txt">
+          <b>BioAgent 应用市场</b>
+          <span>运营管理后台</span>
+        </div>
+      </div>
+      <SideNav :me="me" @navigate="drawer = false" />
+    </el-drawer>
+
+    <div class="body">
+      <!-- 移动端顶栏 -->
+      <header class="topbar">
+        <button class="burger" type="button" aria-label="打开菜单" @click="drawer = true">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <span class="brand-mark sm">B</span>
+        <b class="topbar-title">BioAgent 市场后台</b>
+        <span class="spacer"></span>
+        <el-dropdown trigger="click" @command="onUserCmd">
+          <button class="me flat" type="button">
+            <span class="avatar sm">{{ avatarText }}</span>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="pwd">修改密码</el-dropdown-item>
+              <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </header>
+
+      <main class="main">
+        <router-view :key="$route.fullPath" />
+      </main>
+    </div>
+
+    <el-dialog v-model="pwdOpen" title="修改密码" width="min(420px, 92vw)">
       <el-form label-width="80px">
         <el-form-item label="原密码"><el-input v-model="pwdForm.old" type="password" show-password /></el-form-item>
         <el-form-item label="新密码"><el-input v-model="pwdForm.next" type="password" show-password /></el-form-item>
@@ -45,46 +90,18 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { changeMyPassword, getMe } from './api'
+import SideNav from './components/SideNav.vue'
 
 const route = useRoute()
 const router = useRouter()
 const me = ref(null)
+const drawer = ref(false)
 const pwdOpen = ref(false)
 const pwdSaving = ref(false)
 const pwdForm = ref({ old: '', next: '' })
 
-const menuGroups = [
-  {
-    title: '内容管理',
-    items: [
-      { path: '/content/experts', label: '专家', icon: '🧬', perm: 'content.expert.manage' },
-      { path: '/content/skills', label: '技能', icon: '⚡', perm: 'content.skill.manage' },
-      { path: '/content/connectors', label: '连接器', icon: '🔌', perm: 'content.connector.manage' },
-    ],
-  },
-  {
-    title: '用户与权限',
-    items: [
-      { path: '/developers', label: '开发者', icon: '👤', perm: 'user.developer.manage' },
-      { path: '/admins', label: '管理员', icon: '🛡', perm: 'user.admin.manage' },
-      { path: '/roles', label: '角色权限', icon: '🔑', perm: 'user.rbac.manage' },
-    ],
-  },
-  {
-    title: '系统管理',
-    items: [
-      { path: '/logs/admin', label: '操作日志', icon: '📜', perm: 'system.log.view' },
-      { path: '/logs/login', label: '登录日志', icon: '🔐', perm: 'system.log.view' },
-      { path: '/mail', label: '邮件配置', icon: '✉️', perm: 'system.mail.manage' },
-    ],
-  },
-]
-
-const activeMenu = computed(() => '/' + route.path.split('/').slice(1, 3).join('/'))
-const perms = computed(() => new Set(me.value?.permissions ?? []))
-function hasPerm(code) {
-  return me.value?.role === 'super' || perms.value.has(code)
-}
+const isLogin = computed(() => route.name === 'login')
+const avatarText = computed(() => (me.value?.nickname || me.value?.username || 'A').slice(0, 1).toUpperCase())
 
 async function loadMe() {
   try {
@@ -92,6 +109,11 @@ async function loadMe() {
   } catch {
     me.value = null
   }
+}
+
+function onUserCmd(cmd) {
+  if (cmd === 'pwd') pwdOpen.value = true
+  else if (cmd === 'logout') logout()
 }
 
 async function changePwd() {
@@ -121,17 +143,14 @@ onMounted(loadMe)
 </script>
 
 <style>
-body {
-  margin: 0;
-  background: #f5f6fa;
-  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
-}
 .layout { display: flex; min-height: 100vh; }
+
+/* ===== 侧边栏 ===== */
 .side {
-  width: 216px;
+  width: 232px;
   flex-shrink: 0;
   background: #fff;
-  border-right: 1px solid #e7e9f0;
+  border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -139,16 +158,100 @@ body {
   height: 100vh;
 }
 .brand {
-  font-size: 15px;
-  font-weight: 640;
-  color: #171a23;
-  padding: 16px 18px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 12px;
 }
-.menu { border-right: none; flex: 1; overflow-y: auto; }
-.grp { font-size: 11px; color: #98a1b0; letter-spacing: 0.06em; }
-.side-ft { padding: 12px; border-top: 1px solid #eef0f5; }
-.me { margin-bottom: 10px; }
-.me-name { font-size: 13px; font-weight: 560; color: #171a23; }
-.me-role { font-size: 11px; color: #98a1b0; }
-.main { flex: 1; min-width: 0; padding: 20px; }
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand), #9d84ff);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(124, 92, 252, 0.35);
+}
+.brand-mark.sm { width: 28px; height: 28px; font-size: 14px; border-radius: 8px; }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.brand-txt b { font-size: 14px; color: var(--ink); white-space: nowrap; }
+.brand-txt span { font-size: 11px; color: var(--ink-3); }
+
+.side-ft { padding: 12px; border-top: 1px solid var(--line-soft); }
+.me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  text-align: left;
+}
+.me:hover { background: #f3f4f8; }
+.me.flat { padding: 4px; }
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.avatar.sm { width: 28px; height: 28px; font-size: 13px; }
+.me-txt { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; flex: 1; }
+.me-txt b { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-txt i { font-style: normal; font-size: 11px; color: var(--ink-3); }
+.chev { width: 14px; height: 14px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== 主体 ===== */
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.main { flex: 1; padding: 22px 24px 40px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+/* ===== 移动端 ===== */
+.topbar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar .spacer { flex: 1; }
+.topbar-title { font-size: 14px; color: var(--ink); }
+.burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.burger svg { width: 18px; height: 18px; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+
+@media (max-width: 900px) {
+  .side { display: none; }
+  .topbar { display: flex; }
+  .main { padding: 16px 14px 40px; }
+}
+.nav-drawer .el-drawer__body { padding: 0; display: flex; flex-direction: column; }
 </style>

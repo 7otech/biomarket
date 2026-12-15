@@ -2,9 +2,8 @@
   <div>
     <div class="bar">
       <h2 class="pg-title">开发者</h2>
-      <el-input v-model="q" placeholder="搜索登录名/昵称…" clearable style="width: 240px; margin-left: auto" @keydown.enter="load(1)" @clear="load(1)">
-        <template #prefix>🔍</template>
-      </el-input>
+      <span class="spacer"></span>
+      <el-input v-model="q" placeholder="搜索登录名/昵称…" clearable class="search" :prefix-icon="Search" @keydown.enter="load(1)" @clear="load(1)" />
     </div>
 
     <el-card shadow="never" class="tbl-card">
@@ -44,7 +43,7 @@
       <div class="ft"><span class="muted">共 {{ total }} 条</span></div>
     </el-card>
 
-    <el-dialog v-model="editing" title="编辑开发者" width="520px" destroy-on-close>
+    <el-dialog v-model="editing" title="编辑开发者" width="min(520px, 94vw)" destroy-on-close>
       <el-form label-width="80px">
         <el-form-item label="昵称"><el-input v-model="editValues.nickname" /></el-form-item>
         <el-form-item label="姓名"><el-input v-model="editValues.real_name" /></el-form-item>
@@ -64,6 +63,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import { deleteRow, listRows, resetDeveloperPassword, setStatus, updateRow } from '../api'
 
 const q = ref('')
@@ -157,9 +157,8 @@ onMounted(() => load())
 </script>
 
 <style scoped>
-.bar { display: flex; align-items: center; margin-bottom: 14px; }
-.pg-title { font-size: 18px; font-weight: 640; color: #171a23; margin: 0; }
-.tbl-card { border-radius: 14px; }
-.ft { margin-top: 12px; }
-.muted { font-size: 12px; color: #98a1b0; }
+.search { width: 240px; max-width: 100%; }
+@media (max-width: 640px) {
+  .search { width: 100%; }
+}
 </style>
