@@ -23,11 +23,14 @@ biomarket/
 # 启动
 
 ```bash
-cd market
+cd biomarket
+cp .env.example .env                  # 可选：全部变量有开发默认值，生产按需修改（SMTP/JWT/管理员密码）
 docker compose up -d --build          # 首次（构建后端镜像）
 docker compose restart biomarket-backend # 改后端代码（代码挂载即生效）
 cd frontend && npm run build          # 改门户前端（developer/admin 同理）
 ```
+
+后端配置统一走 `app/core/config.py`（pydantic-settings）：环境变量优先，本地开发可放 `backend/.env`。
 
 ## 数据模型
 

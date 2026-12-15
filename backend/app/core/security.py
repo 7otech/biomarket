@@ -47,6 +47,7 @@ def create_token(subject: str, role: str) -> str:
 
 
 def decode_token(token: str) -> dict:
+    """解码并校验 JWT；过期/签名错误抛 jwt.PyJWTError 子类。"""
     return jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
 
 
@@ -59,7 +60,7 @@ async def get_current_developer(
         raise HTTPException(401, "未登录")
     try:
         payload = decode_token(cred.credentials)
-    except Exception:
+    except jwt.PyJWTError:
         raise HTTPException(401, "登录已过期，请重新登录")
     if payload.get("role") != "developer":
         raise HTTPException(403, "仅开发者账号可访问")
@@ -84,7 +85,7 @@ async def get_current_admin(
         raise HTTPException(401, "未登录")
     try:
         payload = decode_token(cred.credentials)
-    except Exception:
+    except jwt.PyJWTError:
         raise HTTPException(401, "登录已过期，请重新登录")
     if payload.get("role") != "admin":
         raise HTTPException(403, "仅管理员可访问")
@@ -168,21 +169,6 @@ def invalidate_role_cache(code: str | None = None) -> None:
         _role_cache.clear()
 
 
-def require_perm_sync() -> None:  # pragma: no cover - 占位防误用，端点一律用 require_perm_async/perm_dependency
-    raise NotImplementedError
-
-
 async def require_perm_async(db: AsyncSession, admin, code: str) -> None:
     if code not in await admin_perms(db, admin):
         raise HTTPException(403, f"无权限：需要 {code}")
-
-
-def perm_dependency(code: str):
-    """FastAPI Depends 工厂：按权限码门禁端点。"""
-    async def _dep(
-        admin=Depends(get_current_admin),
-        db: AsyncSession = Depends(get_db),
-    ):
-        await require_perm_async(db, admin, code)
-        return admin
-    return _dep

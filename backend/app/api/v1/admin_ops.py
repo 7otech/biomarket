@@ -14,17 +14,16 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import client_ip, write_admin_log
 from app.core.database import get_db
 from app.core.security import (
     ALL_PERMS,
     PERMISSIONS,
-    BUILTIN_ROLES,
-    TABLE_PERM,
+    admin_perms,
     create_token,
     get_current_admin,
     hash_password,
     invalidate_role_cache,
-    perm_dependency,
     require_perm_async,
     verify_password,
 )
@@ -43,18 +42,6 @@ from app.services import mailer
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
-def _ip(req: Request) -> str:
-    return req.headers.get("x-forwarded-for", "").split(",")[0].strip() or (req.client.host if req.client else "")
-
-
-async def _log(db: AsyncSession, admin: Admin, action: str, target_type: str = "",
-               target_id: str = "", detail: str = "", ip: str = "") -> None:
-    """管理员操作日志（与业务同事务）。"""
-    db.add(AdminLog(admin_id=admin.id, username=admin.username, action=action,
-                    target_type=target_type, target_id=target_id,
-                    detail=detail[:2000], ip=ip))
-
-
 # ─── 登录 ──────────────────────────────────────────────────
 
 class AdminLogin(BaseModel):
@@ -64,7 +51,7 @@ class AdminLogin(BaseModel):
 
 @router.post("/login")
 async def admin_login(body: AdminLogin, request: Request, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
-    ip = _ip(request)
+    ip = client_ip(request)
     admin = (
         await db.execute(select(Admin).where(Admin.username == body.username.strip()))
     ).scalar_one_or_none()
@@ -81,8 +68,6 @@ async def admin_login(body: AdminLogin, request: Request, db: AsyncSession = Dep
     admin.last_login_at = datetime.now(timezone.utc)
     db.add(LoginLog(subject_type="admin", username=admin.username, success=1, ip=ip))
     await db.commit()
-    from app.core.security import admin_perms
-
     return {
         "token": create_token(admin.id, "admin"),
         "username": admin.username,
@@ -94,8 +79,6 @@ async def admin_login(body: AdminLogin, request: Request, db: AsyncSession = Dep
 
 @router.get("/me")
 async def admin_me(admin: Admin = Depends(get_current_admin), db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
-    from app.core.security import admin_perms
-
     return {**admin.to_dict(), "permissions": sorted(await admin_perms(db, admin))}
 
 
@@ -116,7 +99,7 @@ async def change_my_password(
     if len(body.new_password) < 6:
         raise HTTPException(400, "新密码至少 6 位")
     admin.password_hash = hash_password(body.new_password)
-    await _log(db, admin, "change_pwd", "admin", admin.id, "自助修改密码", _ip(request))
+    await write_admin_log(db, admin, "change_pwd", "admin", admin.id, "自助修改密码", client_ip(request))
     await db.commit()
     return {"ok": True}
 
@@ -201,7 +184,7 @@ async def create_admin(
     row = Admin(username=username, password_hash=hash_password(body.password),
                 nickname=body.nickname, email=body.email, role=body.role)
     db.add(row)
-    await _log(db, admin, "create", "admin", username, f"创建管理员（角色 {body.role}）", _ip(request))
+    await write_admin_log(db, admin, "create", "admin", username, f"创建管理员（角色 {body.role}）", client_ip(request))
     await db.commit()
     await db.refresh(row)
     return row.to_dict()
@@ -227,7 +210,7 @@ async def update_admin(
     for k, v in data.items():
         if k in ("nickname", "email", "role", "status"):
             setattr(row, k, v)
-    await _log(db, admin, "update", "admin", row.username, f"更新管理员：{sorted(data.keys())}", _ip(request))
+    await write_admin_log(db, admin, "update", "admin", row.username, f"更新管理员：{sorted(data.keys())}", client_ip(request))
     await db.commit()
     await db.refresh(row)
     return row.to_dict()
@@ -246,10 +229,10 @@ async def reset_admin_password(
         raise HTTPException(404, "管理员不存在")
     new_pwd = secrets.token_urlsafe(9)
     row.password_hash = hash_password(new_pwd)
-    await _log(db, admin, "reset_pwd", "admin", row.username, "重置管理员密码", _ip(request))
+    await write_admin_log(db, admin, "reset_pwd", "admin", row.username, "重置管理员密码", client_ip(request))
     await db.commit()
     if row.email:
-        mailer.send_mail(row.email, "【BioAgent 应用市场】管理员密码已重置",
+        await mailer.send_mail_async(row.email, "【BioAgent 应用市场】管理员密码已重置",
                          f"您好 {row.nickname or row.username}：\n\n您的管理后台密码已被管理员重置，新密码：{new_pwd}\n请登录后及时修改。")
     return {"ok": True, "new_password": new_pwd}
 
@@ -294,7 +277,7 @@ async def create_role(
     perms = [p for p in body.permissions if p in ALL_PERMS]
     row = Role(code=code, name=body.name.strip(), description=body.description, permissions=perms)
     db.add(row)
-    await _log(db, admin, "create", "role", code, f"创建角色（{len(perms)} 项权限）", _ip(request))
+    await write_admin_log(db, admin, "create", "role", code, f"创建角色（{len(perms)} 项权限）", client_ip(request))
     await db.commit()
     await db.refresh(row)
     return row.to_dict()
@@ -316,7 +299,7 @@ async def update_role(
     row.description = body.description
     row.permissions = [p for p in body.permissions if p in ALL_PERMS]
     invalidate_role_cache(row.code)
-    await _log(db, admin, "update", "role", row.code, "更新角色权限", _ip(request))
+    await write_admin_log(db, admin, "update", "role", row.code, "更新角色权限", client_ip(request))
     await db.commit()
     await db.refresh(row)
     return row.to_dict()
@@ -338,7 +321,7 @@ async def delete_role(
     in_use = (await db.execute(select(func.count()).select_from(Admin).where(Admin.role == row.code))).scalar()
     if in_use:
         raise HTTPException(400, f"仍有 {in_use} 个管理员使用该角色，先改绑")
-    await _log(db, admin, "delete", "role", row.code, "删除角色", _ip(request))
+    await write_admin_log(db, admin, "delete", "role", row.code, "删除角色", client_ip(request))
     await db.delete(row)
     await db.commit()
     return None
@@ -359,11 +342,11 @@ async def reset_developer_password(
         raise HTTPException(404, "开发者不存在")
     new_pwd = secrets.token_urlsafe(9)
     dev.password_hash = hash_password(new_pwd)
-    await _log(db, admin, "reset_pwd", "developer", dev.username, "重置开发者密码", _ip(request))
+    await write_admin_log(db, admin, "reset_pwd", "developer", dev.username, "重置开发者密码", client_ip(request))
     await db.commit()
     mailed = False
     if dev.email:
-        mailed = mailer.send_mail(
+        mailed = await mailer.send_mail_async(
             dev.email, "【BioAgent 应用市场】开发者密码已重置",
             f"您好 {dev.nickname or dev.username}：\n\n您的开发者账号密码已被管理员重置，新密码：{new_pwd}\n请登录后及时修改。")
     return {"ok": True, "new_password": new_pwd, "mailed": mailed}
@@ -434,9 +417,9 @@ async def mail_test(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     await require_perm_async(db, admin, "system.mail.manage")
-    ok = mailer.send_mail(body.to, "【BioAgent 应用市场】邮件配置测试",
+    ok = await mailer.send_mail_async(body.to, "【BioAgent 应用市场】邮件配置测试",
                           "这是一封测试邮件：SMTP 配置工作正常。")
-    await _log(db, admin, "mail_test", "", "", f"测试发送至 {body.to}：{'成功' if ok else '失败'}", _ip(request))
+    await write_admin_log(db, admin, "mail_test", "", "", f"测试发送至 {body.to}：{'成功' if ok else '失败'}", client_ip(request))
     await db.commit()
     if not ok:
         raise HTTPException(500, "发送失败（SMTP 未配置或连接异常），详见后端日志")

@@ -10,10 +10,10 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.admin_ops import _ip, _log
+from app.api.deps import client_ip, write_admin_log
 from app.api.v1.catalog import KIND_MODELS, kind_model
 from app.core.database import get_db
 from app.core.security import (
@@ -66,12 +66,12 @@ async def list_rows(
             stmt = stmt.where(model.username.like(like) | model.nickname.like(like))
         else:
             stmt = stmt.where(model.name.like(like) | model.developer_name.like(like))
+    total = (await db.execute(select(func.count()).select_from(stmt.subquery()))).scalar() or 0
     rows = (
         (await db.execute(stmt.order_by(model.created_at.desc()).offset((page - 1) * size).limit(size)))
         .scalars()
         .all()
     )
-    total = len((await db.execute(stmt)).scalars().all())
     return {"items": [r.to_dict() for r in rows], "total": total, "page": page, "size": size}
 
 
@@ -98,8 +98,8 @@ async def set_status(
     if row is None:
         raise HTTPException(404, "记录不存在")
     row.status = body.status
-    await _log(db, admin, "status", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)),
-               f"状态置为 {body.status}", _ip(request))
+    await write_admin_log(db, admin, "status", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)),
+                          f"状态置为 {body.status}", client_ip(request))
     await db.commit()
     return row.to_dict()
 
@@ -133,8 +133,8 @@ async def update_row(
     for k, v in (body.data or {}).items():
         if k in allowed and hasattr(row, k):
             setattr(row, k, v)
-    await _log(db, admin, "update", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)),
-               f"编辑字段：{sorted(k for k in (body.data or {}) if k in allowed)}", _ip(request))
+    await write_admin_log(db, admin, "update", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)),
+                          f"编辑字段：{sorted(k for k in (body.data or {}) if k in allowed)}", client_ip(request))
     await db.commit()
     await db.refresh(row)
     return row.to_dict()
@@ -158,8 +158,8 @@ async def delete_row(
     if getattr(row, "package_object", ""):
         from app.services import storage
 
-        storage.remove_package(row.package_object)
-    await _log(db, admin, "delete", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)), "", _ip(request))
+        await storage.remove_package(row.package_object)
+    await write_admin_log(db, admin, "delete", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)), "", client_ip(request))
     await db.delete(row)
     await db.commit()
     return None

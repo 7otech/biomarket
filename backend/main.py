@@ -5,49 +5,22 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
+from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.core.database import AsyncSessionLocal, init_db
-from app.core.security import hash_password
+from app.core.database import init_db
+from app.core.seed import seed_all
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
-    # 管理员种子（env 可配；已存在不覆盖）
-    from app.models import Admin
-
-    async with AsyncSessionLocal() as db:
-        exists = (
-            await db.execute(select(Admin).where(Admin.username == settings.admin_username))
-        ).scalar_one_or_none()
-        if exists is None:
-            db.add(Admin(username=settings.admin_username, password_hash=hash_password(settings.admin_password)))
-            await db.commit()
-            logger.info("admin seeded: %s", settings.admin_username)
-        # 内置 RBAC 角色种子（幂等 upsert）
-        from app.core.security import BUILTIN_ROLES, invalidate_role_cache
-        from app.models import Role
-
-        for rd in BUILTIN_ROLES:
-            row = (
-                await db.execute(select(Role).where(Role.code == rd["code"]))
-            ).scalar_one_or_none()
-            if row is None:
-                db.add(Role(code=rd["code"], name=rd["name"], description=rd["description"],
-                            permissions=rd["permissions"], is_builtin=1))
-        await db.commit()
-        invalidate_role_cache()
-    # MinIO bucket 幂等创建
-    from app.services import storage
-
-    storage.ensure_bucket()
+    await seed_all()
     yield
 
 
@@ -55,10 +28,18 @@ app = FastAPI(title="BioAgent 应用市场", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """未捕获异常兜底：记堆栈，对客户端返回统一 JSON（不泄露内部细节）。"""
+    logger.error("unhandled: %s %s", request.method, request.url.path, exc_info=True)
+    return JSONResponse(status_code=500, content={"detail": "服务器内部错误"})
+
 
 from app.api.v1 import admin, admin_ops, catalog, dev_items, developers  # noqa: E402
 

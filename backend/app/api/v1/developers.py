@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import client_ip
 from app.core.database import get_db
 from app.core.security import (
     create_token,
@@ -23,9 +24,6 @@ from app.services import mailer
 
 router = APIRouter(prefix="/developers", tags=["developers"])
 
-
-def _ip(req: Request) -> str:
-    return req.headers.get("x-forwarded-for", "").split(",")[0].strip() or (req.client.host if req.client else "")
 
 
 class RegisterRequest(BaseModel):
@@ -69,12 +67,12 @@ async def register(body: RegisterRequest, request: Request, db: AsyncSession = D
         password_hash=hash_password(body.password),
     )
     db.add(dev)
-    db.add(LoginLog(subject_type="developer", username=username, success=1, reason="注册", ip=_ip(request)))
+    db.add(LoginLog(subject_type="developer", username=username, success=1, reason="注册", ip=client_ip(request)))
     await db.commit()
     await db.refresh(dev)
     # 欢迎邮件（best-effort）
     if dev.email:
-        mailer.send_mail(
+        await mailer.send_mail_async(
             dev.email, "欢迎加入 BioAgent 应用市场",
             f"您好 {dev.nickname or dev.username}：\n\n欢迎注册 BioAgent 应用市场开发者账号！\n"
             "您可以在开发者中心发布专家、技能与连接器，上传安装包后即可被全平台用户安装。")
@@ -83,7 +81,7 @@ async def register(body: RegisterRequest, request: Request, db: AsyncSession = D
 
 @router.post("/login")
 async def login(body: LoginRequest, request: Request, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
-    ip = _ip(request)
+    ip = client_ip(request)
     dev = (
         await db.execute(select(Developer).where(Developer.username == body.username.strip()))
     ).scalar_one_or_none()
@@ -121,7 +119,7 @@ async def forgot_password(body: ForgotRequest, db: AsyncSession = Depends(get_db
             expires_at=datetime.now(timezone.utc) + timedelta(minutes=10),
         ))
         await db.commit()
-        mailer.send_mail(
+        await mailer.send_mail_async(
             email, "【BioAgent 应用市场】密码重置验证码",
             f"您正在重置开发者账号（{dev.username}）的密码。\n\n验证码：{code}\n10 分钟内有效，请勿泄露。")
     return {"ok": True, "message": "若邮箱已注册，验证码已发送（10 分钟有效）"}

@@ -153,7 +153,7 @@ async def delete_item(
     if row is None or row.developer_id != dev.id:
         raise HTTPException(404, "条目不存在")
     if row.package_object:
-        storage.remove_package(row.package_object)
+        await storage.remove_package(row.package_object)
     await db.delete(row)
     await db.commit()
     return None
@@ -182,7 +182,7 @@ async def upload_package(
     except zipfile.BadZipFile:
         raise HTTPException(400, "安装包必须是合法 zip")
     obj = f"packages/{kind}/{row.id}/v{row.version or '1.0.0'}-{row.slug}.zip"
-    storage.put_package(obj, blob)
+    await storage.put_package(obj, blob)
     row.package_object = obj
     await db.commit()
     return {"ok": True, "install_url": row.install_url, "size": len(blob)}

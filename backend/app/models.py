@@ -173,7 +173,7 @@ class Role(Base):
     name: Mapped[str] = mapped_column(String(64))
     description: Mapped[str] = mapped_column(String(500), default="")
     permissions: Mapped[list] = mapped_column(JSON, default=list)
-    is_builtin: Mapped[bool] = mapped_column(Integer, default=0)  # 1=内置角色禁删
+    is_builtin: Mapped[int] = mapped_column(Integer, default=0)  # 1=内置角色禁删
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
 
