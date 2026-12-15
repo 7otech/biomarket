@@ -111,10 +111,10 @@ async function submit() {
 }
 .p-brand-txt { display: flex; flex-direction: column; line-height: 1.3; }
 .p-brand-txt b { font-size: 15px; color: #fff; }
-.p-brand-txt span { font-size: 11px; color: rgba(255, 255, 255, 0.45); }
+.p-brand-txt span { font-size: 12px; color: rgba(255, 255, 255, 0.45); }
 
 .p-mid .p-caps {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -146,7 +146,7 @@ async function submit() {
   color: rgba(255, 255, 255, 0.72);
 }
 .p-mid li { border-left: 2px solid rgba(167, 139, 250, 0.7); padding-left: 12px; }
-.p-foot { font-size: 11px; color: rgba(255, 255, 255, 0.35); }
+.p-foot { font-size: 12px; color: rgba(255, 255, 255, 0.35); }
 
 /* 右侧表单 */
 .form-side {
@@ -158,9 +158,9 @@ async function submit() {
 }
 .box { width: 100%; max-width: 400px; }
 .hd { margin-bottom: 30px; }
-.hd-label { font-size: 12px; font-weight: 700; color: var(--brand); }
+.hd-label { font-size: 13px; font-weight: 700; color: var(--brand); }
 .hd h2 { margin: 8px 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
-.hd p { margin: 0; font-size: 13px; color: var(--ink-3); }
+.hd p { margin: 0; font-size: 14px; color: var(--ink-3); }
 .submit { width: 100%; font-weight: 600; }
-.tip { margin-top: 18px; text-align: center; font-size: 12px; color: var(--ink-3); }
+.tip { margin-top: 18px; text-align: center; font-size: 13px; color: var(--ink-3); }
 </style>

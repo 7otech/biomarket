@@ -1,43 +1,55 @@
 <template>
   <div>
-    <div class="no-scrollbar mb-5 flex items-center gap-1 overflow-x-auto border-b border-line">
+    <!-- 品牌带页头 -->
+    <div class="brand-band">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-end gap-4 px-5 py-9 sm:py-11">
+        <div class="min-w-0 flex-1 basis-64">
+          <div class="text-[12.5px] font-semibold uppercase tracking-[0.3em] text-white/40">Developer Console</div>
+          <h1 class="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">我的作品</h1>
+          <p class="mt-2 text-[14px] text-white/55">共 {{ totalItems }} 个作品 · 累计 {{ totalUsage }} 次安装</p>
+        </div>
+        <button
+          class="shrink-0 whitespace-nowrap rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/30 transition hover:bg-brand-dark"
+          @click="openEdit(null)"
+        >＋ 发布{{ tabs.find(t => t.key === kind)?.label }}</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="no-scrollbar mb-5 mt-6 flex items-center gap-1 overflow-x-auto border-b border-line">
       <button
         v-for="t in tabs"
         :key="t.key"
-        class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
+        class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-[14px] font-medium transition"
         :class="kind === t.key ? 'border-brand text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'"
         @click="kind = t.key"
       >{{ t.label }}（{{ items[t.key]?.length ?? 0 }}）</button>
-      <button
-        class="ml-auto shrink-0 whitespace-nowrap rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark"
-        @click="openEdit(null)"
-      >＋ 发布{{ tabs.find(t => t.key === kind)?.label }}</button>
     </div>
 
     <div v-if="!(items[kind] || []).length" class="py-20 text-center">
       <div class="text-4xl">📦</div>
       <div class="mt-3 text-[15px] font-semibold text-ink-2">还没有{{ tabs.find(t => t.key === kind)?.label }}</div>
-      <div class="mt-1 text-xs text-ink-3">点击右上角「发布」创建第一个作品，发布后出现在市场门户</div>
+      <div class="mt-1 text-[13px] text-ink-3">点击右上角「发布」创建第一个作品，发布后出现在市场门户</div>
     </div>
 
     <div v-else class="flex flex-col gap-3">
       <div
         v-for="it in items[kind]"
         :key="it.id"
-        class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-brand/50 hover:shadow-md sm:flex-row sm:items-center sm:gap-4"
+        class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-lg hover:shadow-brand/5 sm:flex-row sm:items-center sm:gap-4"
       >
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <b class="text-[14.5px]">{{ it.name }}</b>
-            <span class="rounded-full bg-violet-50 px-2 py-0.5 text-[10.5px] font-semibold text-brand">v{{ it.version }}</span>
-            <span v-if="it.expert_type === 2" class="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700">专家团</span>
-            <span class="rounded-full px-2 py-0.5 text-[10.5px] font-semibold" :class="it.status === 1 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'">
+            <span class="rounded-full bg-violet-50 px-2 py-0.5 text-[12px] font-semibold text-brand">v{{ it.version }}</span>
+            <span v-if="it.expert_type === 2" class="rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-semibold text-amber-700">专家团</span>
+            <span class="rounded-full px-2 py-0.5 text-[12px] font-semibold" :class="it.status === 1 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'">
               {{ it.status === 1 ? '正常' : '已停用' }}
             </span>
-            <span v-if="it.has_package" class="rounded-full bg-cyan-50 px-2 py-0.5 text-[10.5px] font-medium text-cyan-700">已传包</span>
+            <span v-if="it.has_package" class="rounded-full bg-cyan-50 px-2 py-0.5 text-[12px] font-medium text-cyan-700">已传包</span>
           </div>
-          <div class="mt-1 truncate text-xs text-ink-3">{{ it.description || '暂无描述' }}</div>
-          <div class="mt-1 text-[11px] text-ink-3">
+          <div class="mt-1 truncate text-[13px] text-ink-3">{{ it.description || '暂无描述' }}</div>
+          <div class="mt-1 text-[12.5px] text-ink-3">
             slug: <span class="font-mono">{{ it.slug }}</span> · ⬇ {{ it.usage_count }} · {{ it.price ? `¥${it.price}` : '免费' }}
           </div>
         </div>
@@ -76,13 +88,13 @@
           v-if="kind === 'connectors'"
           v-model="configText"
           rows="3"
-          class="ipt font-mono text-xs"
+          class="ipt font-mono text-[13px]"
           placeholder='连接器配置 JSON（如 {"url": "http://...", "headers": {}}）'
         ></textarea>
         <div class="mt-1 flex justify-end gap-2">
           <button class="btn-line" @click="editing = null">取消</button>
           <button
-            class="rounded-lg bg-brand px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50"
+            class="rounded-lg bg-brand px-4 py-1.5 text-[13px] font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50"
             :disabled="saving || !form.name?.trim()"
             @click="save"
           >{{ saving ? '保存中…' : '保存' }}</button>
@@ -93,7 +105,7 @@
 </template>
 
 <script setup>
-import { inject, onMounted, ref } from 'vue'
+import { computed, inject, onMounted, ref } from 'vue'
 import { createItem, deleteItem, myItems, updateItem, uploadPackage } from '../api'
 
 const toast = inject('toast')
@@ -111,6 +123,10 @@ const form = ref({})
 const tagsText = ref('')
 const promptsText = ref('')
 const configText = ref('')
+
+const totalItems = computed(() => tabs.reduce((n, t) => n + (items.value[t.key]?.length ?? 0), 0))
+const totalUsage = computed(() =>
+  tabs.reduce((n, t) => n + (items.value[t.key] ?? []).reduce((s, x) => s + (x.usage_count || 0), 0), 0))
 
 async function load() {
   try {
@@ -209,6 +225,6 @@ onMounted(load)
   @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand;
 }
 .btn-line {
-  @apply inline-flex cursor-pointer items-center rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink-2 transition hover:border-brand hover:text-brand;
+  @apply inline-flex cursor-pointer items-center rounded-lg border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-brand hover:text-brand;
 }
 </style>

@@ -3,13 +3,13 @@
     <header class="sticky top-0 z-20 border-b border-line bg-white/85 backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5">
         <router-link to="/" class="flex items-center gap-2.5 whitespace-nowrap hover:no-underline">
-          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-light text-[13px] font-extrabold text-white shadow-sm shadow-brand/40">B</span>
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-light text-[14px] font-extrabold text-white shadow-sm shadow-brand/40">B</span>
           <span class="text-[16.5px] font-bold tracking-tight">BioAgent <span class="text-brand">应用市场</span></span>
         </router-link>
-        <span class="hidden text-xs text-ink-3 md:inline">专家 · 技能 · 连接器</span>
+        <span class="hidden text-[13px] text-ink-3 md:inline">专家 · 技能 · 连接器</span>
         <span class="flex-1"></span>
         <a
-          class="whitespace-nowrap rounded-lg border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink-2 transition hover:border-brand hover:text-brand"
+          class="whitespace-nowrap rounded-lg border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-brand hover:text-brand"
           :href="devUrl"
           target="_blank"
         >开发者入驻 →</a>
@@ -19,7 +19,7 @@
       <router-view />
     </main>
     <footer class="border-t border-line bg-white">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-5 py-4 text-[11px] text-ink-3">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-5 py-4 text-[12.5px] text-ink-3">
         <span class="font-semibold text-ink-2">BioAgent 应用市场</span>
         <span class="flex-1"></span>
         <span>专家 · 技能 · 连接器能力市场</span>

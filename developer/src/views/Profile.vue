@@ -1,13 +1,23 @@
 <template>
   <div class="pt-2">
-    <h2 class="mb-4 text-lg font-bold">我的资料</h2>
+    <div class="mb-5 mt-2">
+      <div class="text-[12.5px] font-semibold uppercase tracking-[0.3em] text-ink-3">Profile</div>
+      <h2 class="mt-2 text-xl font-bold tracking-tight">我的资料</h2>
+      <p class="mt-1 text-[13px] text-ink-3">对外展示信息（门户开发者公开页）与账号安全</p>
+    </div>
     <div class="max-w-xl rounded-2xl border border-line bg-white p-6">
       <div class="mb-5 flex items-center gap-3">
         <span class="flex h-12 w-12 items-center justify-center rounded-full bg-violet-50 text-xl">👤</span>
-        <div>
+        <div class="min-w-0 flex-1">
           <div class="font-semibold">{{ form.username }}</div>
-          <div class="text-xs text-ink-3">注册于 {{ fmt(me?.registered_at) }} · 最后登录 {{ fmt(me?.last_login_at) }}</div>
+          <div class="text-[13px] text-ink-3">注册于 {{ fmt(me?.registered_at) }} · 最后登录 {{ fmt(me?.last_login_at) }}</div>
         </div>
+        <a
+          v-if="me?.id"
+          :href="`${portalUrl}/dev/${me.id}`"
+          target="_blank"
+          class="shrink-0 whitespace-nowrap rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-brand hover:text-brand"
+        >公开主页 ↗</a>
       </div>
       <div class="flex flex-col gap-3">
         <label class="fld"><span>昵称（对外展示）</span><input v-model="form.nickname" class="ipt" /></label>
@@ -35,6 +45,12 @@ const toast = inject('toast')
 const me = inject('me')
 const saving = ref(false)
 const form = ref({})
+
+// 门户公开地址：7otech.com 域走门户子域，否则同主机 :5194（VITE_PORTAL_URL 可覆盖）
+const portalUrl = import.meta.env.VITE_PORTAL_URL
+  || (location.hostname.endsWith('7otech.com')
+    ? 'https://biomarket.7otech.com'
+    : `${location.protocol}//${location.hostname}:5194`)
 
 function fmt(t) {
   const d = t ? new Date(t) : null

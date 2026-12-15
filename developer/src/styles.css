@@ -28,3 +28,13 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* 深色品牌带（满宽；用在限宽容器内） */
+.brand-band {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background:
+    radial-gradient(900px 420px at 82% -10%, rgba(124, 92, 252, 0.38), transparent 62%),
+    radial-gradient(720px 400px at 8% 112%, rgba(14, 148, 181, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy-2) 100%);
+}

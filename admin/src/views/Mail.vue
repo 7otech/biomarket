@@ -88,6 +88,6 @@ async function send() {
 
 <style scoped>
 .c { margin-bottom: 16px; }
-.tip { font-size: 12px; color: var(--ink-3); margin-top: 12px; line-height: 1.7; }
+.tip { font-size: 13px; color: var(--ink-3); margin-top: 12px; line-height: 1.7; }
 .tip code { background: #f0f1f5; padding: 1px 6px; border-radius: 4px; }
 </style>

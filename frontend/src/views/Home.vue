@@ -3,7 +3,7 @@
     <!-- Hero（深色品牌带） -->
     <div class="brand-band">
       <div class="mx-auto max-w-6xl px-5 pb-12 pt-14 text-center sm:pb-16 sm:pt-20">
-        <div class="text-[11px] font-semibold uppercase tracking-[0.3em] text-white/40">
+        <div class="text-[12.5px] font-semibold uppercase tracking-[0.3em] text-white/40">
           BioAgent OS · Marketplace
         </div>
         <h1 class="mt-4 text-[28px] font-bold leading-snug tracking-tight text-white sm:text-[42px] sm:leading-[1.2]">
@@ -27,13 +27,13 @@
       <button
         v-for="t in tabs"
         :key="t.key"
-        class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
+        class="-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-[14px] font-medium transition"
         :class="kind === t.key ? 'border-brand text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'"
         @click="kind = t.key; load(1)"
       >{{ t.label }}</button>
       <select
         v-model="domain"
-        class="ml-auto shrink-0 rounded-lg border border-line bg-white px-3 py-1.5 text-xs text-ink-2 outline-none focus:border-brand"
+        class="ml-auto shrink-0 rounded-lg border border-line bg-white px-3 py-1.5 text-[13px] text-ink-2 outline-none focus:border-brand"
         @change="load(1)"
       >
         <option value="">全部领域</option>
@@ -46,7 +46,7 @@
     <div v-else-if="!items.length" class="py-20 text-center">
       <div class="text-4xl">📦</div>
       <div class="mt-3 text-[15px] font-semibold text-ink-2">暂无{{ tabs.find(t => t.key === kind)?.label }}</div>
-      <div class="mt-1 text-xs text-ink-3">开发者入驻后即可上传作品</div>
+      <div class="mt-1 text-[13px] text-ink-3">开发者入驻后即可上传作品</div>
     </div>
     <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div
@@ -61,16 +61,16 @@
           >{{ kindIcon }}</span>
           <div class="min-w-0 flex-1">
             <div class="truncate text-[15px] font-semibold group-hover:text-brand">{{ it.name }}</div>
-            <div class="text-[11px] text-ink-3">v{{ it.version }}</div>
+            <div class="text-[12.5px] text-ink-3">v{{ it.version }}</div>
           </div>
-          <span v-if="kind === 'experts' && it.expert_type === 2" class="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700">专家团</span>
+          <span v-if="kind === 'experts' && it.expert_type === 2" class="rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-semibold text-amber-700">专家团</span>
         </div>
-        <p class="mt-3 line-clamp-2 min-h-9 text-xs leading-relaxed text-ink-3">{{ it.description || '暂无描述' }}</p>
+        <p class="mt-3 line-clamp-2 min-h-9 text-[13px] leading-relaxed text-ink-3">{{ it.description || '暂无描述' }}</p>
         <div class="mt-3 flex flex-wrap gap-1.5">
-          <span v-if="it.domain" class="rounded-full bg-cyan-50 px-2 py-0.5 text-[10.5px] font-medium text-cyan-700">{{ it.domain }}</span>
-          <span v-for="t in (it.tags || []).slice(0, 3)" :key="t" class="rounded-full bg-bg-soft px-2 py-0.5 text-[10.5px] text-ink-3">{{ t }}</span>
+          <span v-if="it.domain" class="rounded-full bg-cyan-50 px-2 py-0.5 text-[12px] font-medium text-cyan-700">{{ it.domain }}</span>
+          <span v-for="t in (it.tags || []).slice(0, 3)" :key="t" class="rounded-full bg-bg-soft px-2 py-0.5 text-[12px] text-ink-3">{{ t }}</span>
         </div>
-        <div class="mt-3 flex items-center gap-3 border-t border-line pt-3 text-[11px] text-ink-3">
+        <div class="mt-3 flex items-center gap-3 border-t border-line pt-3 text-[12.5px] text-ink-3">
           <span class="truncate">👤 {{ it.developer_name || '匿名' }}</span>
           <span>⬇ {{ it.usage_count }}</span>
           <span class="ml-auto font-semibold" :class="it.price ? 'text-amber-600' : 'text-emerald-600'">
@@ -81,7 +81,7 @@
     </div>
 
     <!-- 分页 -->
-    <div v-if="total > size" class="mt-8 flex items-center justify-center gap-4 text-xs text-ink-3">
+    <div v-if="total > size" class="mt-8 flex items-center justify-center gap-4 text-[13px] text-ink-3">
       <button
         class="rounded-lg border border-line bg-white px-3 py-1.5 transition hover:border-brand hover:text-brand disabled:opacity-40"
         :disabled="page <= 1"

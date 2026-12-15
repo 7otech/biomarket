@@ -108,6 +108,6 @@ onMounted(async () => {
 .stat-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .stat-txt { min-width: 0; }
 .stat-num { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
-.stat-label { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.stat-label { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
 .stat-sub { font-weight: 400; }
 </style>

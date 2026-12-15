@@ -15,6 +15,6 @@ export async function getItem(kind, slug) {
 }
 
 export async function getDeveloper(id) {
-  const { data } = await client.get(`/catalog/developers/${id}`)
+  const { data } = await client.get(`/developers/${id}`)
   return data
 }

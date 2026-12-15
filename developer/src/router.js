@@ -12,6 +12,8 @@ const router = createRouter({
   ],
 })
 router.beforeEach((to) => {
-  if (to.meta.auth && !localStorage.getItem('biomarket_dev_token')) return '/auth'
+  const token = localStorage.getItem('biomarket_dev_token')
+  if (to.meta.auth && !token) return '/auth'
+  if (to.name === 'auth' && token) return '/'
 })
 export default router

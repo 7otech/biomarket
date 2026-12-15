@@ -180,7 +180,7 @@ onMounted(loadMe)
 .brand-mark.sm { width: 28px; height: 28px; font-size: 14px; border-radius: 8px; }
 .brand-txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
 .brand-txt b { font-size: 14px; color: var(--ink); white-space: nowrap; }
-.brand-txt span { font-size: 11px; color: var(--ink-3); }
+.brand-txt span { font-size: 12px; color: var(--ink-3); }
 
 .side-ft { padding: 12px; border-top: 1px solid var(--line-soft); }
 .me {
@@ -214,7 +214,7 @@ onMounted(loadMe)
 .avatar.sm { width: 28px; height: 28px; font-size: 13px; }
 .me-txt { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; flex: 1; }
 .me-txt b { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.me-txt i { font-style: normal; font-size: 11px; color: var(--ink-3); }
+.me-txt i { font-style: normal; font-size: 12px; color: var(--ink-3); }
 .chev { width: 14px; height: 14px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ===== 主体 ===== */

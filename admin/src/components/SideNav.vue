@@ -92,7 +92,7 @@ function onItemClick(m, e) {
 .snav { display: flex; flex-direction: column; gap: 2px; padding: 6px 12px; overflow-y: auto; flex: 1; }
 .grp {
   margin: 14px 8px 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--ink-3);
@@ -103,7 +103,7 @@ function onItemClick(m, e) {
   gap: 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--ink-2);
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;

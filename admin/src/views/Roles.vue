@@ -141,6 +141,6 @@ onMounted(() => { load(); loadCatalog() })
 <style scoped>
 .perm-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; width: 100%; max-height: 300px; overflow-y: auto; }
 .perm-grp { margin-bottom: 8px; }
-.perm-grp-t { font-size: 12px; font-weight: 620; color: var(--ink-2); margin-bottom: 2px; }
-.perm-code { font-size: 11px; color: var(--ink-3); margin-left: 6px; font-family: 'SF Mono', Menlo, monospace; }
+.perm-grp-t { font-size: 13px; font-weight: 620; color: var(--ink-2); margin-bottom: 2px; }
+.perm-code { font-size: 12px; color: var(--ink-3); margin-left: 6px; font-family: 'SF Mono', Menlo, monospace; }
 </style>

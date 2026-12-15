@@ -6,26 +6,26 @@
         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-light text-base font-extrabold text-white shadow-lg shadow-brand/30">B</span>
         <div class="leading-tight">
           <div class="text-[15px] font-bold text-white">BioAgent 应用市场</div>
-          <div class="mt-0.5 text-[11px] text-white/45">开发者中心</div>
+          <div class="mt-0.5 text-[12.5px] text-white/45">开发者中心</div>
         </div>
       </div>
 
       <div>
-        <div class="text-[11px] font-semibold uppercase tracking-[0.3em] text-white/35">Developer Console</div>
+        <div class="text-[12.5px] font-semibold uppercase tracking-[0.3em] text-white/35">Developer Console</div>
         <h1 class="mt-5 text-[34px] font-bold leading-[1.25] tracking-tight text-white xl:text-[40px]">
           让每一份 AI 能力，<br />都被看见与安装。
         </h1>
-        <p class="mt-5 max-w-sm text-[13.5px] leading-relaxed text-white/55">
+        <p class="mt-5 max-w-sm text-[14px] leading-relaxed text-white/55">
           发布专家、技能与连接器，上传安装包后即可被全平台用户一键安装。
         </p>
-        <ul class="mt-8 flex flex-col gap-2.5 text-[13px] text-white/70">
+        <ul class="mt-8 flex flex-col gap-2.5 text-[14px] text-white/70">
           <li class="border-l-2 border-brand-light/70 pl-3">专家 / 技能 / 连接器 · 三类能力自由上架</li>
           <li class="border-l-2 border-brand-light/70 pl-3">安装链接直达 BioAgent OS 会话</li>
           <li class="border-l-2 border-brand-light/70 pl-3">版本管理与安装量追踪</li>
         </ul>
       </div>
 
-      <div class="text-[11px] text-white/35">BioAgent 应用市场 · 开发者中心</div>
+      <div class="text-[12.5px] text-white/35">BioAgent 应用市场 · 开发者中心</div>
     </aside>
 
     <!-- 右侧表单 -->
@@ -34,7 +34,7 @@
         <div class="mb-8">
           <div class="text-[12px] font-bold text-brand">开发者中心</div>
           <h2 class="mt-2 text-[26px] font-bold tracking-tight">{{ mode === 'login' ? '欢迎回来' : '注册开发者账号' }}</h2>
-          <p class="mt-2 text-[13px] text-ink-3">
+          <p class="mt-2 text-[14px] text-ink-3">
             {{ mode === 'login' ? '登录后上传 / 管理你的专家、技能与连接器' : '注册即可发布作品到应用市场' }}
           </p>
         </div>
@@ -58,13 +58,13 @@
               <input v-model="form.email" class="ipt" placeholder="找回密码用" />
             </label>
           </template>
-          <div v-if="error" class="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{{ error }}</div>
+          <div v-if="error" class="rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-600">{{ error }}</div>
           <button
             class="mt-1 rounded-xl bg-brand py-3 text-sm font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark disabled:opacity-50"
             :disabled="loading"
             @click="submit"
           >{{ loading ? '请稍候…' : mode === 'login' ? '登 录' : '注册并登录' }}</button>
-          <div class="text-center text-xs text-ink-3">
+          <div class="text-center text-[13px] text-ink-3">
             {{ mode === 'login' ? '还没有账号？' : '已有账号？' }}
             <a class="cursor-pointer font-medium text-brand hover:underline" @click="switchMode">
               {{ mode === 'login' ? '立即注册' : '去登录' }}
@@ -83,21 +83,21 @@
       <div class="flex w-full max-w-[400px] flex-col gap-3 rounded-2xl bg-white p-6 shadow-2xl">
         <h3 class="text-base font-bold">重置密码</h3>
         <template v-if="!codeSent">
-          <p class="text-xs text-ink-3">输入注册邮箱，我们发送 6 位验证码（10 分钟有效）</p>
+          <p class="text-[13px] text-ink-3">输入注册邮箱，我们发送 6 位验证码（10 分钟有效）</p>
           <input v-model="forgot.email" class="ipt" placeholder="注册邮箱" />
           <button class="rounded-xl bg-brand py-2 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50" :disabled="sending || !forgot.email" @click="sendCode">
             {{ sending ? '发送中…' : '发送验证码' }}
           </button>
         </template>
         <template v-else>
-          <p class="text-xs text-ink-3">验证码已发送（若邮箱已注册），请查收并填写：</p>
+          <p class="text-[13px] text-ink-3">验证码已发送（若邮箱已注册），请查收并填写：</p>
           <input v-model="forgot.code" class="ipt" placeholder="6 位验证码" />
           <input v-model="forgot.newPassword" type="password" class="ipt" placeholder="新密码（≥6 位）" />
           <button class="rounded-xl bg-brand py-2 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50" :disabled="sending" @click="doReset">
             {{ sending ? '提交中…' : '重置密码' }}
           </button>
         </template>
-        <button class="text-xs text-ink-3 hover:text-brand" @click="forgotOpen = false">取消</button>
+        <button class="text-[13px] text-ink-3 hover:text-brand" @click="forgotOpen = false">取消</button>
       </div>
     </div>
   </div>

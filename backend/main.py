@@ -43,8 +43,10 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 from app.api.v1 import admin, admin_ops, catalog, dev_items, developers  # noqa: E402
 
-app.include_router(catalog.router, prefix="/api/v1")
+# developers（/developers/me 等具名路由）必须先于 catalog 的 /developers/{dev_id} 泛化路由，
+# 否则 GET /developers/me 被当作 dev_id='me' 的开发者公开页 → 404
 app.include_router(developers.router, prefix="/api/v1")
+app.include_router(catalog.router, prefix="/api/v1")
 app.include_router(dev_items.router, prefix="/api/v1")
 # admin_ops（dashboard/admins/roles/logs/mail 等具名路由）必须先于 admin 的 /{table} 泛化路由
 app.include_router(admin_ops.router, prefix="/api/v1")
