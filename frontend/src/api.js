@@ -13,3 +13,8 @@ export async function getItem(kind, slug) {
   const { data } = await client.get(`/catalog/${kind}/${slug}`)
   return data
 }
+
+export async function getDeveloper(id) {
+  const { data } = await client.get(`/catalog/developers/${id}`)
+  return data
+}

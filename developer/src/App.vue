@@ -6,6 +6,8 @@
         <span class="hidden text-xs text-ink-3 sm:inline">BioAgent 应用市场</span>
         <span class="flex-1"></span>
         <template v-if="me">
+          <router-link to="/" class="nav-lk">我的作品</router-link>
+          <router-link to="/profile" class="nav-lk">我的资料</router-link>
           <span class="text-xs text-ink-3">👤 {{ me.nickname || me.username }}</span>
           <button class="rounded-lg border border-line px-3 py-1.5 text-xs text-ink-2 transition hover:border-brand hover:text-brand" @click="logout">退出</button>
         </template>
@@ -57,4 +59,12 @@ onMounted(loadMe)
 <style>
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+.nav-lk {
+  font-size: 12px;
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+.nav-lk:hover, .nav-lk.router-link-active {
+  color: var(--color-brand);
+}
 </style>

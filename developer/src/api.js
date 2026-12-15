@@ -54,3 +54,14 @@ export async function uploadPackage(kind, id, file) {
   const { data } = await client.post(`/dev/${kind}/${id}/package`, fd)
   return data
 }
+
+export async function forgotPassword(email) {
+  const { data } = await client.post('/developers/forgot-password', { email })
+  return data
+}
+export async function resetPassword({ email, code, newPassword }) {
+  const { data } = await client.post('/developers/reset-password', {
+    email, code, new_password: newPassword,
+  })
+  return data
+}

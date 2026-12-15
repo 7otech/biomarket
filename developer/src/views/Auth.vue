@@ -25,6 +25,33 @@
         <a class="cursor-pointer font-medium text-brand hover:underline" @click="switchMode">
           {{ mode === 'login' ? '立即注册' : '去登录' }}
         </a>
+        <template v-if="mode === 'login'">
+          <span class="mx-1">·</span>
+          <a class="cursor-pointer text-ink-3 hover:text-brand hover:underline" @click="forgotOpen = true">忘记密码？</a>
+        </template>
+      </div>
+    </div>
+
+    <!-- 忘记密码：邮箱验证码重置 -->
+    <div v-if="forgotOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4" @click.self="forgotOpen = false">
+      <div class="flex w-[380px] flex-col gap-3 rounded-2xl bg-white p-6 shadow-2xl">
+        <h3 class="text-base font-bold">重置密码</h3>
+        <template v-if="!codeSent">
+          <p class="text-xs text-ink-3">输入注册邮箱，我们发送 6 位验证码（10 分钟有效）</p>
+          <input v-model="forgot.email" class="ipt" placeholder="注册邮箱" />
+          <button class="rounded-xl bg-brand py-2 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50" :disabled="sending || !forgot.email" @click="sendCode">
+            {{ sending ? '发送中…' : '发送验证码' }}
+          </button>
+        </template>
+        <template v-else>
+          <p class="text-xs text-ink-3">验证码已发送（若邮箱已注册），请查收并填写：</p>
+          <input v-model="forgot.code" class="ipt" placeholder="6 位验证码" />
+          <input v-model="forgot.newPassword" type="password" class="ipt" placeholder="新密码（≥6 位）" />
+          <button class="rounded-xl bg-brand py-2 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50" :disabled="sending" @click="doReset">
+            {{ sending ? '提交中…' : '重置密码' }}
+          </button>
+        </template>
+        <button class="text-xs text-ink-3 hover:text-brand" @click="forgotOpen = false">取消</button>
       </div>
     </div>
   </div>
@@ -33,7 +60,7 @@
 <script setup>
 import { inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { login, register } from '../api'
+import { login, register, forgotPassword, resetPassword } from '../api'
 
 const emit = defineEmits(['logged-in'])
 const router = useRouter()
@@ -42,6 +69,42 @@ const mode = ref('login')
 const loading = ref(false)
 const error = ref('')
 const form = ref({ username: '', password: '', nickname: '', email: '' })
+
+/* 忘记密码 */
+const forgotOpen = ref(false)
+const codeSent = ref(false)
+const sending = ref(false)
+const forgot = ref({ email: '', code: '', newPassword: '' })
+
+async function sendCode() {
+  if (sending.value) return
+  sending.value = true
+  try {
+    await forgotPassword(forgot.value.email)
+    codeSent.value = true
+    toast('验证码已发送（10 分钟有效）')
+  } catch (e) {
+    toast(e?.response?.data?.detail || '发送失败')
+  } finally {
+    sending.value = false
+  }
+}
+
+async function doReset() {
+  if (sending.value) return
+  sending.value = true
+  try {
+    await resetPassword(forgot.value)
+    toast('密码已重置，请用新密码登录')
+    forgotOpen.value = false
+    codeSent.value = false
+    forgot.value = { email: '', code: '', newPassword: '' }
+  } catch (e) {
+    toast(e?.response?.data?.detail || '重置失败（验证码无效或过期）')
+  } finally {
+    sending.value = false
+  }
+}
 
 function switchMode() {
   mode.value = mode.value === 'login' ? 'register' : 'login'

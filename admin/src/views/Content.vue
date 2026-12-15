@@ -1,15 +1,12 @@
 <template>
   <div>
     <div class="bar">
-      <el-tabs v-model="table" @tab-change="load(1)">
-        <el-tab-pane v-for="t in tables" :key="t.key" :label="t.label" :name="t.key" />
-      </el-tabs>
+      <h2 class="pg-title">{{ kindLabel }}</h2>
       <el-input
         v-model="q"
-        size="default"
-        placeholder="搜索…"
+        placeholder="搜索名称/开发者…"
         clearable
-        style="width: 240px"
+        style="width: 240px; margin-left: auto"
         @keydown.enter="load(1)"
         @clear="load(1)"
       >
@@ -52,35 +49,18 @@
             </el-popconfirm>
           </template>
         </el-table-column>
-        <template #empty>
-          <el-empty description="暂无数据" :image-size="80" />
-        </template>
+        <template #empty><el-empty description="暂无数据" :image-size="80" /></template>
       </el-table>
       <div class="ft">
         <span class="muted">共 {{ total }} 条</span>
-        <el-pagination
-          background
-          layout="prev, pager, next"
-          :page-size="size"
-          :total="total"
-          :current-page="page"
-          @current-change="load"
-        />
+        <el-pagination background layout="prev, pager, next" :page-size="size" :total="total" :current-page="page" @current-change="load" />
       </div>
     </el-card>
 
-    <!-- 编辑对话框 -->
-    <el-dialog v-model="editing" :title="`编辑 ${tables.find(t => t.key === table)?.label}`" width="620px" destroy-on-close>
+    <el-dialog v-model="editing" :title="`编辑 ${kindLabel}`" width="620px" destroy-on-close>
       <el-form label-width="100px" label-position="left">
         <el-form-item v-for="f in editableFields" :key="f.key" :label="f.label">
-          <el-input
-            v-if="f.json"
-            v-model="editJson[f.key]"
-            type="textarea"
-            :rows="3"
-            :placeholder="f.json"
-            style="font-family: monospace"
-          />
+          <el-input v-if="f.json" v-model="editJson[f.key]" type="textarea" :rows="3" :placeholder="f.json" style="font-family: monospace" />
           <el-input v-else v-model="editValues[f.key]" />
         </el-form-item>
       </el-form>
@@ -93,17 +73,15 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { deleteRow, listRows, setStatus, updateRow } from '../api'
 
-const tables = [
-  { key: 'developers', label: '开发者' },
-  { key: 'experts', label: '专家' },
-  { key: 'skills', label: '技能' },
-  { key: 'connectors', label: '连接器' },
-]
-const table = ref('experts')
+const route = useRoute()
+const kind = computed(() => (['experts', 'skills', 'connectors'].includes(route.params.kind) ? route.params.kind : 'experts'))
+const kindLabel = computed(() => ({ experts: '专家', skills: '技能', connectors: '连接器' }[kind.value]))
+
 const q = ref('')
 const rows = ref([])
 const total = ref(0)
@@ -117,14 +95,6 @@ const editValues = ref({})
 const editJson = ref({})
 
 const COLUMNS = {
-  developers: [
-    { key: 'username', label: '登录名' },
-    { key: 'nickname', label: '昵称' },
-    { key: 'email', label: '邮箱', width: 160 },
-    { key: 'status', label: '状态', width: 80 },
-    { key: 'registered_at', label: '注册时间', width: 150 },
-    { key: 'last_login_at', label: '最后登录', width: 150 },
-  ],
   experts: [
     { key: 'name', label: '名称', width: 150 },
     { key: 'expert_type', label: '类型', width: 80 },
@@ -153,14 +123,6 @@ const COLUMNS = {
   ],
 }
 const EDITABLE = {
-  developers: [
-    { key: 'nickname', label: '昵称' },
-    { key: 'real_name', label: '姓名' },
-    { key: 'email', label: '邮箱' },
-    { key: 'website', label: '官网' },
-    { key: 'phone', label: '手机号' },
-    { key: 'bio', label: '简介' },
-  ],
   experts: [
     { key: 'name', label: '名称' }, { key: 'description', label: '描述' },
     { key: 'domain', label: '领域' }, { key: 'version', label: '版本' },
@@ -183,8 +145,8 @@ const EDITABLE = {
   ],
 }
 
-const columns = computed(() => COLUMNS[table.value] ?? [])
-const editableFields = computed(() => EDITABLE[table.value] ?? [])
+const columns = computed(() => COLUMNS[kind.value] ?? [])
+const editableFields = computed(() => EDITABLE[kind.value] ?? [])
 
 function cellText(row, key) {
   const v = row[key]
@@ -199,7 +161,7 @@ async function load(p) {
   page.value = p
   loading.value = true
   try {
-    const r = await listRows(table.value, { q: q.value.trim(), page: p, size })
+    const r = await listRows(kind.value, { q: q.value.trim(), page: p, size })
     rows.value = r.items
     total.value = r.total
   } catch {
@@ -211,7 +173,7 @@ async function load(p) {
 
 async function toggleStatus(row) {
   try {
-    await setStatus(table.value, row.id, row.status === 1 ? 10 : 1)
+    await setStatus(kind.value, row.id, row.status === 1 ? 10 : 1)
     ElMessage.success(row.status === 1 ? '已停用' : '已启用')
     await load(page.value)
   } catch (e) {
@@ -247,7 +209,7 @@ async function save() {
   for (const k of ['price']) if (k in data) data[k] = Number(data[k]) || 0
   if ('expert_type' in data) data.expert_type = Number(data.expert_type) === 2 ? 2 : 1
   try {
-    await updateRow(table.value, editRow.value.id, data)
+    await updateRow(kind.value, editRow.value.id, data)
     ElMessage.success('已保存')
     editing.value = false
     await load(page.value)
@@ -260,7 +222,7 @@ async function save() {
 
 async function removeRow(row) {
   try {
-    await deleteRow(table.value, row.id)
+    await deleteRow(kind.value, row.id)
     ElMessage.success('已删除')
     await load(page.value)
   } catch (e) {
@@ -268,13 +230,13 @@ async function removeRow(row) {
   }
 }
 
+watch(kind, () => load(1))
 onMounted(() => load(1))
 </script>
 
 <style scoped>
-.bar { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
-.bar :deep(.el-tabs) { flex: 1; }
-.bar :deep(.el-tabs__header) { margin-bottom: 0; }
+.bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pg-title { font-size: 18px; font-weight: 640; color: #171a23; margin: 0; }
 .tbl-card { border-radius: 14px; }
 .ft { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
 .muted { font-size: 12px; color: #98a1b0; }

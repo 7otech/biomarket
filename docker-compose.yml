@@ -60,6 +60,13 @@ services:
       - BIOMARKET_ADMIN_PASSWORD=${BIOMARKET_ADMIN_PASSWORD:-biomarket_admin123}
       # 门户公开地址（安装链接/分享链接拼接；生产改为实际域名）
       - BIOMARKET_PUBLIC_URL=${BIOMARKET_PUBLIC_URL:-https://biomarket.7otech.com}
+      # 邮件服务（腾讯企业邮 SSL 465：欢迎信/忘记密码验证码/重置密码通知/测试发送）
+      - SMTP_HOST=${SMTP_HOST:-smtp.exmail.qq.com}
+      - SMTP_PORT=${SMTP_PORT:-465}
+      - SMTP_USER=${SMTP_USER:-ai@7otech.com}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-ai@7otech.com}
+      - ERROR_NOTIFY_TO=${ERROR_NOTIFY_TO:-ai@7otech.com}
     restart: unless-stopped
     ports:
       - '${BIOMARKET_BACKEND_PORT:-8030}:8000'

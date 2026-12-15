@@ -133,12 +133,126 @@ class Connector(_ItemMixin, Base):
 
 
 class Admin(Base):
-    """管理后台账号（启动种子，env 可配）。"""
+    """管理后台账号（首个为启动种子，env 可配；其余后台创建）。"""
 
     __tablename__ = "admins"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
     username: Mapped[str] = mapped_column(String(64), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    nickname: Mapped[str] = mapped_column(String(64), default="")
+    email: Mapped[str] = mapped_column(String(255), default="")
+    # RBAC 角色码（roles.code；super=内置超管全通）
+    role: Mapped[str] = mapped_column(String(64), default="super", index=True)
+    status: Mapped[int] = mapped_column(Integer, default=1, index=True)  # 1 正常 10 停用
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "username": self.username,
+            "nickname": self.nickname,
+            "email": self.email,
+            "role": self.role,
+            "status": self.status,
+            "last_login_at": self.last_login_at.isoformat() if self.last_login_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class Role(Base):
+    """RBAC 角色（permissions = 权限码 JSON 数组；super 内置全通不落库）。"""
+
+    __tablename__ = "roles"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    code: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(64))
+    description: Mapped[str] = mapped_column(String(500), default="")
+    permissions: Mapped[list] = mapped_column(JSON, default=list)
+    is_builtin: Mapped[bool] = mapped_column(Integer, default=0)  # 1=内置角色禁删
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "code": self.code,
+            "name": self.name,
+            "description": self.description,
+            "permissions": self.permissions or [],
+            "is_builtin": self.is_builtin,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class AdminLog(Base):
+    """管理员操作日志（日志管理：谁在何时对什么做了什么）。"""
+
+    __tablename__ = "admin_logs"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    admin_id: Mapped[str] = mapped_column(String(36), index=True)
+    username: Mapped[str] = mapped_column(String(64), index=True)
+    action: Mapped[str] = mapped_column(String(64), index=True)  # create/update/delete/status/reset_pwd/login/mail_test…
+    target_type: Mapped[str] = mapped_column(String(32), default="", index=True)  # expert/skill/connector/developer/admin/role
+    target_id: Mapped[str] = mapped_column(String(64), default="")
+    detail: Mapped[str] = mapped_column(Text, default="")
+    ip: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "admin_id": self.admin_id,
+            "username": self.username,
+            "action": self.action,
+            "target_type": self.target_type,
+            "target_id": self.target_id,
+            "detail": self.detail,
+            "ip": self.ip,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class LoginLog(Base):
+    """登录日志（开发者/管理员，成功与失败都记）。"""
+
+    __tablename__ = "login_logs"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    subject_type: Mapped[str] = mapped_column(String(16), index=True)  # developer | admin
+    username: Mapped[str] = mapped_column(String(64), index=True)
+    success: Mapped[int] = mapped_column(Integer, default=1, index=True)  # 1 成功 0 失败
+    reason: Mapped[str] = mapped_column(String(255), default="")
+    ip: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "subject_type": self.subject_type,
+            "username": self.username,
+            "success": self.success,
+            "reason": self.reason,
+            "ip": self.ip,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class EmailCode(Base):
+    """邮件验证码（忘记密码重置；10 分钟有效，一次性）。"""
+
+    __tablename__ = "email_codes"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    code: Mapped[str] = mapped_column(String(8))
+    purpose: Mapped[str] = mapped_column(String(32), default="reset_pwd", index=True)
+    used: Mapped[int] = mapped_column(Integer, default=0)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

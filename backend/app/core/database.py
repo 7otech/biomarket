@@ -22,8 +22,23 @@ async def get_db():
 
 
 async def init_db() -> None:
-    """建表（create_all 幂等）。"""
+    """建表（create_all 幂等）+ 存量表轻量补列（IF NOT EXISTS）。"""
     from app import models  # noqa: F401 注册模型
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # admins 2026-12-15 扩展列（create_all 不 ALTER 存量表）
+        from sqlalchemy import text
+
+        for col, ddl in {
+            "nickname": "VARCHAR(64) NOT NULL DEFAULT ''",
+            "email": "VARCHAR(255) NOT NULL DEFAULT ''",
+            "role": "VARCHAR(64) NOT NULL DEFAULT 'super'",
+            "status": "INTEGER NOT NULL DEFAULT 1",
+            "last_login_at": "TIMESTAMP WITH TIME ZONE",
+        }.items():
+            await conn.execute(
+                text(f"ALTER TABLE admins ADD COLUMN IF NOT EXISTS {col} {ddl}")
+            )
+        await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_admins_role ON admins (role)"))
+        await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_admins_status ON admins (status)"))

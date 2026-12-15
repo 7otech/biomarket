@@ -72,6 +72,30 @@ async def list_items(
     }
 
 
+@router.get("/developers/{dev_id}")
+async def get_developer_public(dev_id: str, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    """开发者公开主页：公开资料 + 其上架作品（仅正常状态）。"""
+    from app.models import Developer
+
+    dev = (
+        await db.execute(select(Developer).where(Developer.id == dev_id))
+    ).scalar_one_or_none()
+    if dev is None or dev.status != 1:
+        raise HTTPException(404, "开发者不存在")
+    items: dict[str, list] = {}
+    for kind, model in KIND_MODELS.items():
+        rows = (
+            (await db.execute(
+                select(model).where(model.developer_id == dev.id, model.status == 1)
+                .order_by(model.usage_count.desc())
+            ))
+            .scalars()
+            .all()
+        )
+        items[kind] = [_with_install_url(r.to_dict()) for r in rows]
+    return {"developer": dev.to_dict(public=True), "items": items}
+
+
 @router.get("/catalog/{kind}/{slug}")
 async def get_item(kind: str, slug: str, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     model = kind_model(kind)

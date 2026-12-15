@@ -1,20 +1,25 @@
-"""管理后台：管理员登录 + 通用表 CRUD（开发者/专家/技能/连接器）。"""
+"""管理后台：通用表 CRUD（开发者/专家/技能/连接器）。
+
+按 TABLE_PERM 权限码门禁（见 app.core.security），写操作记 admin_logs。
+登录/仪表盘/管理员/RBAC/日志/邮件端点见 admin_ops.py。
+"""
 
 from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1.admin_ops import _ip, _log
 from app.api.v1.catalog import KIND_MODELS, kind_model
 from app.core.database import get_db
 from app.core.security import (
-    create_token,
+    TABLE_PERM,
     get_current_admin,
-    verify_password,
+    require_perm_async,
 )
 from app.models import Admin, Developer
 
@@ -23,23 +28,14 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 TABLES: dict[str, Any] = {"developers": Developer, **KIND_MODELS}
 
 
-class AdminLogin(BaseModel):
-    username: str
-    password: str
-
-
-@router.post("/login")
-async def admin_login(body: AdminLogin, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
-    admin = (
-        await db.execute(select(Admin).where(Admin.username == body.username.strip()))
-    ).scalar_one_or_none()
-    if admin is None or not verify_password(body.password, admin.password_hash):
-        raise HTTPException(401, "用户名或密码错误")
-    return {"token": create_token(admin.id, "admin"), "username": admin.username}
+async def _gate(db: AsyncSession, admin: Admin, table: str) -> None:
+    code = TABLE_PERM.get(table)
+    if code:
+        await require_perm_async(db, admin, code)
 
 
 @router.get("/tables")
-async def list_tables(_: Admin = Depends(get_current_admin)) -> dict[str, Any]:
+async def list_tables(admin: Admin = Depends(get_current_admin)) -> dict[str, Any]:
     return {
         "tables": [
             {"key": "developers", "label": "开发者"},
@@ -56,12 +52,13 @@ async def list_rows(
     q: str = Query(""),
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=200),
-    _: Admin = Depends(get_current_admin),
+    admin: Admin = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     model = TABLES.get(table)
     if model is None:
         raise HTTPException(404, f"未知表：{table}")
+    await _gate(db, admin, table)
     stmt = select(model)
     if q:
         like = f"%{q}%"
@@ -87,18 +84,22 @@ async def set_status(
     table: str,
     row_id: str,
     body: StatusUpdate,
-    _: Admin = Depends(get_current_admin),
+    request: Request,
+    admin: Admin = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     model = TABLES.get(table)
     if model is None:
         raise HTTPException(404, f"未知表：{table}")
+    await _gate(db, admin, table)
     if body.status not in (1, 10):
         raise HTTPException(400, "状态只能是 1（正常）或 10（停用）")
     row = (await db.execute(select(model).where(model.id == row_id))).scalar_one_or_none()
     if row is None:
         raise HTTPException(404, "记录不存在")
     row.status = body.status
+    await _log(db, admin, "status", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)),
+               f"状态置为 {body.status}", _ip(request))
     await db.commit()
     return row.to_dict()
 
@@ -112,12 +113,14 @@ async def update_row(
     table: str,
     row_id: str,
     body: RowUpdate,
-    _: Admin = Depends(get_current_admin),
+    request: Request,
+    admin: Admin = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     model = TABLES.get(table)
     if model is None:
         raise HTTPException(404, f"未知表：{table}")
+    await _gate(db, admin, table)
     row = (await db.execute(select(model).where(model.id == row_id))).scalar_one_or_none()
     if row is None:
         raise HTTPException(404, "记录不存在")
@@ -130,6 +133,8 @@ async def update_row(
     for k, v in (body.data or {}).items():
         if k in allowed and hasattr(row, k):
             setattr(row, k, v)
+    await _log(db, admin, "update", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)),
+               f"编辑字段：{sorted(k for k in (body.data or {}) if k in allowed)}", _ip(request))
     await db.commit()
     await db.refresh(row)
     return row.to_dict()
@@ -139,12 +144,14 @@ async def update_row(
 async def delete_row(
     table: str,
     row_id: str,
-    _: Admin = Depends(get_current_admin),
+    request: Request,
+    admin: Admin = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ):
     model = TABLES.get(table)
     if model is None:
         raise HTTPException(404, f"未知表：{table}")
+    await _gate(db, admin, table)
     row = (await db.execute(select(model).where(model.id == row_id))).scalar_one_or_none()
     if row is None:
         raise HTTPException(404, "记录不存在")
@@ -152,6 +159,7 @@ async def delete_row(
         from app.services import storage
 
         storage.remove_package(row.package_object)
+    await _log(db, admin, "delete", table.rstrip("s"), getattr(row, "name", getattr(row, "username", row_id)), "", _ip(request))
     await db.delete(row)
     await db.commit()
     return None

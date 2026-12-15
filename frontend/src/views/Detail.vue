@@ -17,7 +17,9 @@
             <span v-if="item.domain" class="rounded-full bg-cyan-50 px-2 py-0.5 text-[10.5px] font-medium text-cyan-700">{{ item.domain }}</span>
           </div>
           <div class="mt-1.5 text-xs text-ink-3">
-            👤 {{ item.developer_name || '匿名开发者' }} · ⬇ {{ item.usage_count }} 次安装 · 更新于 {{ fmtDate(item.updated_at) }}
+            👤 <router-link v-if="item.developer_id" :to="`/dev/${item.developer_id}`" class="text-brand hover:underline">{{ item.developer_name || '匿名开发者' }}</router-link>
+            <span v-else>{{ item.developer_name || '匿名开发者' }}</span>
+            · ⬇ {{ item.usage_count }} 次安装 · 更新于 {{ fmtDate(item.updated_at) }}
           </div>
         </div>
         <div class="flex shrink-0 gap-2">
