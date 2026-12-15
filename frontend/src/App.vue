@@ -18,7 +18,11 @@
 <script setup>
 import { provide, ref } from 'vue'
 
-const devUrl = `${location.protocol}//${location.hostname}:5195`
+// 开发者控制台地址：7otech.com 域走子域，否则同主机 :5195（VITE_DEV_CONSOLE_URL 可覆盖）
+const devUrl = import.meta.env.VITE_DEV_CONSOLE_URL
+  || (location.hostname.endsWith('7otech.com')
+    ? `${location.protocol}//biomarket-console.7otech.com`
+    : `${location.protocol}//${location.hostname}:5195`)
 const toast = ref('')
 let timer = null
 function showToast(msg) {

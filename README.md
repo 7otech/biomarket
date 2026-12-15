@@ -13,7 +13,14 @@ biomarket/
 └── docker-compose.yml   # 完全独立：自带 postgres（:5434，库 biomarket）+ minio（:9004/:9005，bucket biomarket）
 ```
 
-## 启动
+## 外网地址
+
+- 门户：https://biomarket.7otech.com/
+- 开发者后台：https://biomarket-console.7otech.com/
+- 管理后台：https://biomarket-admin.7otech.com/（admin/biomarket_admin123）
+- 安装/分享链接拼接待办：`BIOMARKET_PUBLIC_URL` 默认已指门户域名；门户「开发者入驻」按钮按域名自动指 biomarket-console.7otech.com（VITE_DEV_CONSOLE_URL 可覆盖）
+
+# 启动
 
 ```bash
 cd market
