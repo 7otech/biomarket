@@ -1,8 +1,14 @@
 <template>
-  <div class="min-h-screen">
+  <!-- 登录/注册页：分屏布局，不套顶栏 -->
+  <router-view v-if="isAuth" @logged-in="loadMe" />
+
+  <div v-else class="flex min-h-screen flex-col">
     <header class="border-b border-line bg-white">
       <div class="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3.5">
-        <span class="whitespace-nowrap text-[16px] font-bold tracking-tight">🛠 开发者中心</span>
+        <router-link to="/" class="flex items-center gap-2.5 whitespace-nowrap hover:no-underline">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-light text-[13px] font-extrabold text-white shadow-sm shadow-brand/40">B</span>
+          <span class="text-[16px] font-bold tracking-tight">开发者中心</span>
+        </router-link>
         <span class="hidden text-xs text-ink-3 md:inline">BioAgent 应用市场</span>
         <span class="flex-1"></span>
         <template v-if="me">
@@ -13,7 +19,7 @@
         </template>
       </div>
     </header>
-    <main class="mx-auto max-w-5xl px-5 pb-20">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-5 pb-20">
       <router-view @logged-in="loadMe" />
     </main>
     <transition name="fade">
@@ -25,10 +31,11 @@
 </template>
 
 <script setup>
-import { onMounted, provide, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, provide, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { getMe } from './api'
 
+const route = useRoute()
 const router = useRouter()
 const me = ref(null)
 const toast = ref('')
@@ -40,6 +47,8 @@ function showToast(msg) {
 }
 provide('toast', showToast)
 provide('me', me)
+
+const isAuth = computed(() => route.name === 'auth')
 
 async function loadMe() {
   try {
@@ -63,6 +72,7 @@ onMounted(loadMe)
   font-size: 12px;
   color: var(--color-ink-2);
   text-decoration: none;
+  white-space: nowrap;
 }
 .nav-lk:hover, .nav-lk.router-link-active {
   color: var(--color-brand);

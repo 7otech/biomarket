@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="mb-5 flex items-center gap-1 overflow-x-auto border-b border-line">
+    <div class="no-scrollbar mb-5 flex items-center gap-1 overflow-x-auto border-b border-line">
       <button
         v-for="t in tabs"
         :key="t.key"

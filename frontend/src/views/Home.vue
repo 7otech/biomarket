@@ -1,24 +1,29 @@
 <template>
   <div>
-    <!-- Hero -->
-    <div class="py-8 text-center sm:py-12">
-      <h1 class="text-2xl font-bold tracking-tight sm:text-[28px]">
-        发现<span class="text-brand">专家</span>、<span class="text-brand">技能</span>与<span class="text-brand">连接器</span>
-      </h1>
-      <p class="mt-2 text-sm text-ink-3">BioAgent OS 能力市场 —— 一键安装到你的平台</p>
-      <div class="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-full border border-line bg-white px-5 py-3 shadow-sm transition focus-within:border-brand focus-within:shadow-md">
-        <span class="text-ink-3">🔍</span>
-        <input
-          v-model="q"
-          class="w-full bg-transparent text-sm outline-none placeholder:text-ink-3"
-          placeholder="搜索名称 / 描述 / 开发者…"
-          @keydown.enter="load(1)"
-        />
+    <!-- Hero（深色品牌带） -->
+    <div class="brand-band">
+      <div class="mx-auto max-w-6xl px-5 pb-12 pt-14 text-center sm:pb-16 sm:pt-20">
+        <div class="text-[11px] font-semibold uppercase tracking-[0.3em] text-white/40">
+          BioAgent OS · Marketplace
+        </div>
+        <h1 class="mt-4 text-[28px] font-bold leading-snug tracking-tight text-white sm:text-[42px] sm:leading-[1.2]">
+          发现<span class="text-brand-light">专家</span>、<span class="text-brand-light">技能</span>与<span class="text-brand-light">连接器</span>
+        </h1>
+        <p class="mt-3 text-sm text-white/55">BioAgent OS 能力市场 —— 一键安装到你的平台</p>
+        <div class="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-full bg-white px-5 py-3 shadow-lg shadow-black/25 transition focus-within:ring-2 focus-within:ring-brand-light/70">
+          <span class="text-ink-3">🔍</span>
+          <input
+            v-model="q"
+            class="w-full bg-transparent text-sm outline-none placeholder:text-ink-3"
+            placeholder="搜索名称 / 描述 / 开发者…"
+            @keydown.enter="load(1)"
+          />
+        </div>
       </div>
     </div>
 
     <!-- Tabs + 领域筛选 -->
-    <div class="mb-5 flex items-center gap-1 overflow-x-auto border-b border-line">
+    <div class="no-scrollbar mb-5 mt-6 flex items-center gap-1 overflow-x-auto border-b border-line">
       <button
         v-for="t in tabs"
         :key="t.key"

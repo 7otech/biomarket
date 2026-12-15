@@ -3,11 +3,14 @@
 @theme {
   --color-brand: #7c5cfc;
   --color-brand-dark: #6845e0;
+  --color-brand-light: #a78bfa;
   --color-ink: #171a23;
   --color-ink-2: #4a5162;
   --color-ink-3: #8a92a6;
   --color-line: #e7e9f0;
   --color-bg-soft: #f6f7fb;
+  --color-navy: #101b30;
+  --color-navy-2: #18263f;
 }
 
 body {
@@ -15,4 +18,23 @@ body {
   background: var(--color-bg-soft);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* 可滚动但隐藏滚动条（tab 行等） */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 深色品牌带（满宽；用在限宽容器内） */
+.brand-band {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background:
+    radial-gradient(900px 420px at 82% -10%, rgba(124, 92, 252, 0.38), transparent 62%),
+    radial-gradient(720px 400px at 8% 112%, rgba(14, 148, 181, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy-2) 100%);
 }

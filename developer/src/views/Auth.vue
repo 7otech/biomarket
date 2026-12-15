@@ -1,36 +1,82 @@
 <template>
-  <div class="flex justify-center px-4 pt-10 sm:pt-16">
-    <div class="flex w-full max-w-[400px] flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-7">
-      <div class="text-center">
-        <div class="text-3xl">🛠</div>
-        <h1 class="mt-2 text-lg font-bold">{{ mode === 'login' ? '开发者登录' : '注册开发者账号' }}</h1>
-        <p class="mt-1 text-xs text-ink-3">
-          {{ mode === 'login' ? '登录后上传/管理你的专家、技能与连接器' : '注册即可发布专家、技能与连接器到应用市场' }}
+  <div class="flex min-h-screen bg-white">
+    <!-- 左侧品牌面板（移动端隐藏） -->
+    <aside class="panel hidden w-[42%] max-w-[560px] flex-col justify-between p-10 lg:flex xl:p-14">
+      <div class="flex items-center gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-light text-base font-extrabold text-white shadow-lg shadow-brand/30">B</span>
+        <div class="leading-tight">
+          <div class="text-[15px] font-bold text-white">BioAgent 应用市场</div>
+          <div class="mt-0.5 text-[11px] text-white/45">开发者中心</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-[0.3em] text-white/35">Developer Console</div>
+        <h1 class="mt-5 text-[34px] font-bold leading-[1.25] tracking-tight text-white xl:text-[40px]">
+          让每一份 AI 能力，<br />都被看见与安装。
+        </h1>
+        <p class="mt-5 max-w-sm text-[13.5px] leading-relaxed text-white/55">
+          发布专家、技能与连接器，上传安装包后即可被全平台用户一键安装。
         </p>
+        <ul class="mt-8 flex flex-col gap-2.5 text-[13px] text-white/70">
+          <li class="border-l-2 border-brand-light/70 pl-3">专家 / 技能 / 连接器 · 三类能力自由上架</li>
+          <li class="border-l-2 border-brand-light/70 pl-3">安装链接直达 BioAgent OS 会话</li>
+          <li class="border-l-2 border-brand-light/70 pl-3">版本管理与安装量追踪</li>
+        </ul>
       </div>
-      <input v-model="form.username" class="ipt" placeholder="登录名（唯一，≥3 字符）" @keydown.enter="submit" />
-      <input v-model="form.password" type="password" class="ipt" placeholder="密码（≥6 位）" @keydown.enter="submit" />
-      <template v-if="mode === 'register'">
-        <input v-model="form.nickname" class="ipt" placeholder="昵称（对外展示，可选）" />
-        <input v-model="form.email" class="ipt" placeholder="邮箱（可选）" />
-      </template>
-      <div v-if="error" class="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{{ error }}</div>
-      <button
-        class="rounded-xl bg-brand py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark disabled:opacity-50"
-        :disabled="loading"
-        @click="submit"
-      >{{ loading ? '请稍候…' : mode === 'login' ? '登 录' : '注册并登录' }}</button>
-      <div class="text-center text-xs text-ink-3">
-        {{ mode === 'login' ? '还没有账号？' : '已有账号？' }}
-        <a class="cursor-pointer font-medium text-brand hover:underline" @click="switchMode">
-          {{ mode === 'login' ? '立即注册' : '去登录' }}
-        </a>
-        <template v-if="mode === 'login'">
-          <span class="mx-1">·</span>
-          <a class="cursor-pointer text-ink-3 hover:text-brand hover:underline" @click="forgotOpen = true">忘记密码？</a>
-        </template>
+
+      <div class="text-[11px] text-white/35">BioAgent 应用市场 · 开发者中心</div>
+    </aside>
+
+    <!-- 右侧表单 -->
+    <main class="flex flex-1 items-center justify-center px-5 py-10">
+      <div class="w-full max-w-[400px]">
+        <div class="mb-8">
+          <div class="text-[12px] font-bold text-brand">开发者中心</div>
+          <h2 class="mt-2 text-[26px] font-bold tracking-tight">{{ mode === 'login' ? '欢迎回来' : '注册开发者账号' }}</h2>
+          <p class="mt-2 text-[13px] text-ink-3">
+            {{ mode === 'login' ? '登录后上传 / 管理你的专家、技能与连接器' : '注册即可发布作品到应用市场' }}
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <label class="fld">
+            <span>登录名</span>
+            <input v-model="form.username" class="ipt" placeholder="唯一登录名，≥3 字符" @keydown.enter="submit" />
+          </label>
+          <label class="fld">
+            <span>密码</span>
+            <input v-model="form.password" type="password" class="ipt" placeholder="≥6 位" @keydown.enter="submit" />
+          </label>
+          <template v-if="mode === 'register'">
+            <label class="fld">
+              <span>昵称（可选）</span>
+              <input v-model="form.nickname" class="ipt" placeholder="对外展示名称" />
+            </label>
+            <label class="fld">
+              <span>邮箱（可选）</span>
+              <input v-model="form.email" class="ipt" placeholder="找回密码用" />
+            </label>
+          </template>
+          <div v-if="error" class="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{{ error }}</div>
+          <button
+            class="mt-1 rounded-xl bg-brand py-3 text-sm font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark disabled:opacity-50"
+            :disabled="loading"
+            @click="submit"
+          >{{ loading ? '请稍候…' : mode === 'login' ? '登 录' : '注册并登录' }}</button>
+          <div class="text-center text-xs text-ink-3">
+            {{ mode === 'login' ? '还没有账号？' : '已有账号？' }}
+            <a class="cursor-pointer font-medium text-brand hover:underline" @click="switchMode">
+              {{ mode === 'login' ? '立即注册' : '去登录' }}
+            </a>
+            <template v-if="mode === 'login'">
+              <span class="mx-1">·</span>
+              <a class="cursor-pointer text-ink-3 hover:text-brand hover:underline" @click="forgotOpen = true">忘记密码？</a>
+            </template>
+          </div>
+        </div>
       </div>
-    </div>
+    </main>
 
     <!-- 忘记密码：邮箱验证码重置 -->
     <div v-if="forgotOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4" @click.self="forgotOpen = false">
@@ -133,7 +179,23 @@ async function submit() {
 
 <style scoped>
 @reference "../styles.css";
+.panel {
+  background:
+    radial-gradient(700px 380px at 90% -5%, rgba(124, 92, 252, 0.32), transparent 60%),
+    radial-gradient(560px 340px at -10% 105%, rgba(14, 148, 181, 0.18), transparent 60%),
+    linear-gradient(160deg, var(--color-navy) 0%, var(--color-navy-2) 100%);
+}
 .ipt {
   @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand;
+}
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fld > span {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--color-ink-2);
 }
 </style>
