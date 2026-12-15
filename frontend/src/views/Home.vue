@@ -1,65 +1,93 @@
 <template>
   <div>
-    <div class="hero">
-      <h1>发现专家、技能与连接器</h1>
-      <p class="muted">BioAgent OS 能力市场 —— 一键安装到你的平台</p>
-      <input
-        v-model="q"
-        class="search"
-        placeholder="搜索名称 / 描述 / 开发者…"
-        @keydown.enter="load(1)"
-      />
+    <!-- Hero -->
+    <div class="py-10 text-center">
+      <h1 class="text-[28px] font-bold tracking-tight">
+        发现<span class="text-brand">专家</span>、<span class="text-brand">技能</span>与<span class="text-brand">连接器</span>
+      </h1>
+      <p class="mt-2 text-sm text-ink-3">BioAgent OS 能力市场 —— 一键安装到你的平台</p>
+      <div class="mx-auto mt-6 flex max-w-xl items-center gap-2 rounded-full border border-line bg-white px-5 py-3 shadow-sm transition focus-within:border-brand focus-within:shadow-md">
+        <span class="text-ink-3">🔍</span>
+        <input
+          v-model="q"
+          class="w-full bg-transparent text-sm outline-none placeholder:text-ink-3"
+          placeholder="搜索名称 / 描述 / 开发者…"
+          @keydown.enter="load(1)"
+        />
+      </div>
     </div>
 
-    <div class="tabs">
-      <span
+    <!-- Tabs + 领域筛选 -->
+    <div class="mb-5 flex items-center gap-1 border-b border-line">
+      <button
         v-for="t in tabs"
         :key="t.key"
-        class="tab"
-        :class="{ on: kind === t.key }"
+        class="-mb-px border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
+        :class="kind === t.key ? 'border-brand text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'"
         @click="kind = t.key; load(1)"
-      >{{ t.label }}</span>
-      <select v-model="domain" class="domain-sel" @change="load(1)">
+      >{{ t.label }}</button>
+      <select
+        v-model="domain"
+        class="ml-auto rounded-lg border border-line bg-white px-3 py-1.5 text-xs text-ink-2 outline-none focus:border-brand"
+        @change="load(1)"
+      >
         <option value="">全部领域</option>
         <option v-for="d in domains" :key="d" :value="d">{{ d }}</option>
       </select>
     </div>
 
-    <div v-if="loading" class="empty"><div class="t">加载中…</div></div>
-    <div v-else-if="!items.length" class="empty">
-      <div class="t">暂无{{ tabs.find(t => t.key === kind)?.label }}</div>
-      <div class="muted">开发者入驻后即可上传作品</div>
+    <!-- 列表 -->
+    <div v-if="loading" class="py-20 text-center text-sm text-ink-3">加载中…</div>
+    <div v-else-if="!items.length" class="py-20 text-center">
+      <div class="text-4xl">📦</div>
+      <div class="mt-3 text-[15px] font-semibold text-ink-2">暂无{{ tabs.find(t => t.key === kind)?.label }}</div>
+      <div class="mt-1 text-xs text-ink-3">开发者入驻后即可上传作品</div>
     </div>
-    <div v-else class="grid">
+    <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="it in items"
         :key="it.id"
-        class="card item"
+        class="group cursor-pointer rounded-2xl border border-line bg-white p-5 transition duration-200 hover:-translate-y-0.5 hover:border-brand hover:shadow-lg hover:shadow-brand/10"
         @click="$router.push(`/item/${kind}/${it.slug}`)"
       >
-        <div class="item-hd">
-          <span class="item-icon">{{ kindIcon }}</span>
-          <b class="item-name">{{ it.name }}</b>
-          <span class="tag purple">v{{ it.version }}</span>
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl text-xl"
+            :class="{ 'bg-violet-50': kind === 'experts', 'bg-amber-50': kind === 'skills', 'bg-cyan-50': kind === 'connectors' }"
+          >{{ kindIcon }}</span>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-[15px] font-semibold group-hover:text-brand">{{ it.name }}</div>
+            <div class="text-[11px] text-ink-3">v{{ it.version }}</div>
+          </div>
+          <span v-if="kind === 'experts' && it.expert_type === 2" class="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700">专家团</span>
         </div>
-        <div class="item-desc">{{ it.description || '暂无描述' }}</div>
-        <div class="item-tags">
-          <span v-if="it.domain" class="tag cyan">{{ it.domain }}</span>
-          <span v-for="t in (it.tags || []).slice(0, 3)" :key="t" class="tag">{{ t }}</span>
-          <span v-if="kind === 'experts' && it.expert_type === 2" class="tag amber">专家团</span>
+        <p class="mt-3 line-clamp-2 min-h-9 text-xs leading-relaxed text-ink-3">{{ it.description || '暂无描述' }}</p>
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          <span v-if="it.domain" class="rounded-full bg-cyan-50 px-2 py-0.5 text-[10.5px] font-medium text-cyan-700">{{ it.domain }}</span>
+          <span v-for="t in (it.tags || []).slice(0, 3)" :key="t" class="rounded-full bg-bg-soft px-2 py-0.5 text-[10.5px] text-ink-3">{{ t }}</span>
         </div>
-        <div class="item-ft">
-          <span class="muted">👤 {{ it.developer_name || '匿名' }}</span>
-          <span class="muted">⬇ {{ it.usage_count }}</span>
-          <span class="price" :class="{ free: !it.price }">{{ it.price ? `¥${it.price}` : '免费' }}</span>
+        <div class="mt-3 flex items-center gap-3 border-t border-line pt-3 text-[11px] text-ink-3">
+          <span class="truncate">👤 {{ it.developer_name || '匿名' }}</span>
+          <span>⬇ {{ it.usage_count }}</span>
+          <span class="ml-auto font-semibold" :class="it.price ? 'text-amber-600' : 'text-emerald-600'">
+            {{ it.price ? `¥${it.price}` : '免费' }}
+          </span>
         </div>
       </div>
     </div>
 
-    <div v-if="total > size" class="pager">
-      <button class="btn sm" :disabled="page <= 1" @click="load(page - 1)">‹ 上一页</button>
-      <span class="muted">第 {{ page }} / {{ Math.ceil(total / size) }} 页 · 共 {{ total }} 个</span>
-      <button class="btn sm" :disabled="page * size >= total" @click="load(page + 1)">下一页 ›</button>
+    <!-- 分页 -->
+    <div v-if="total > size" class="mt-8 flex items-center justify-center gap-4 text-xs text-ink-3">
+      <button
+        class="rounded-lg border border-line bg-white px-3 py-1.5 transition hover:border-brand hover:text-brand disabled:opacity-40"
+        :disabled="page <= 1"
+        @click="load(page - 1)"
+      >‹ 上一页</button>
+      <span>第 {{ page }} / {{ Math.ceil(total / size) }} 页 · 共 {{ total }} 个</span>
+      <button
+        class="rounded-lg border border-line bg-white px-3 py-1.5 transition hover:border-brand hover:text-brand disabled:opacity-40"
+        :disabled="page * size >= total"
+        @click="load(page + 1)"
+      >下一页 ›</button>
     </div>
   </div>
 </template>
@@ -102,67 +130,3 @@ async function load(p) {
 
 onMounted(() => load(1))
 </script>
-
-<style scoped>
-.hero { text-align: center; padding: 30px 0 26px; }
-.hero h1 { font-size: 26px; font-weight: 660; margin-bottom: 8px; }
-.hero .muted { margin-bottom: 18px; }
-.search {
-  width: 100%;
-  max-width: 520px;
-  padding: 12px 18px;
-  font-size: 14px;
-  border-radius: 99px;
-}
-.tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 18px;
-}
-.tab {
-  padding: 9px 14px;
-  font-size: 13.5px;
-  color: var(--t3);
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-}
-.tab.on { color: var(--t1); border-bottom-color: var(--purple); font-weight: 580; }
-.domain-sel { margin-left: auto; width: 140px; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 14px;
-}
-.item { cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
-.item-hd { display: flex; align-items: center; gap: 8px; }
-.item-icon { font-size: 20px; }
-.item-name { font-size: 15px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-desc {
-  font-size: 12.5px;
-  color: var(--t3);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: 36px;
-}
-.item-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-.item-ft {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
-}
-.price { margin-left: auto; font-size: 12.5px; color: var(--amber); font-weight: 600; }
-.price.free { color: var(--green); }
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 22px;
-}
-</style>

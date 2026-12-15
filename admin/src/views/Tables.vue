@@ -1,73 +1,102 @@
 <template>
   <div>
-    <div class="tabs">
-      <span
-        v-for="t in tables"
-        :key="t.key"
-        class="tab"
-        :class="{ on: table === t.key }"
-        @click="table = t.key; load(1)"
-      >{{ t.label }}</span>
-      <input v-model="q" class="q" placeholder="搜索…" @keydown.enter="load(1)" />
+    <div class="bar">
+      <el-tabs v-model="table" @tab-change="load(1)">
+        <el-tab-pane v-for="t in tables" :key="t.key" :label="t.label" :name="t.key" />
+      </el-tabs>
+      <el-input
+        v-model="q"
+        size="default"
+        placeholder="搜索…"
+        clearable
+        style="width: 240px"
+        @keydown.enter="load(1)"
+        @clear="load(1)"
+      >
+        <template #prefix>🔍</template>
+      </el-input>
     </div>
 
-    <div class="card" style="padding: 0; overflow-x: auto">
-      <table class="tbl">
-        <thead>
-          <tr>
-            <th v-for="c in columns" :key="c.key">{{ c.label }}</th>
-            <th style="text-align:right">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.id">
-            <td v-for="c in columns" :key="c.key" class="cell">{{ cellText(row, c.key) }}</td>
-            <td class="ops">
-              <span
-                class="lk"
-                :style="row.status === 1 ? 'color: var(--amber)' : 'color: var(--green)'"
-                @click="toggleStatus(row)"
-              >{{ row.status === 1 ? '停用' : '启用' }}</span>
-              <span class="lk" @click="openEdit(row)">编辑</span>
-              <span class="lk" style="color: var(--red)" @click="removeRow(row)">删除</span>
-            </td>
-          </tr>
-          <tr v-if="!rows.length"><td :colspan="columns.length + 1" class="empty">暂无数据</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="muted" style="margin-top: 10px">共 {{ total }} 条</div>
+    <el-card shadow="never" class="tbl-card">
+      <el-table :data="rows" stripe style="width: 100%" v-loading="loading">
+        <el-table-column
+          v-for="c in columns"
+          :key="c.key"
+          :label="c.label"
+          :min-width="c.width || 110"
+          show-overflow-tooltip
+        >
+          <template #default="{ row }">
+            <el-tag v-if="c.key === 'status'" size="small" :type="row.status === 1 ? 'success' : 'danger'" effect="light">
+              {{ row.status === 1 ? '正常' : '停用' }}
+            </el-tag>
+            <el-tag v-else-if="c.key === 'expert_type'" size="small" :type="row.expert_type === 2 ? 'warning' : 'info'" effect="light">
+              {{ row.expert_type === 2 ? '专家团' : '专家' }}
+            </el-tag>
+            <span v-else-if="c.key === 'price'" :style="{ color: row.price ? '#d97706' : '#059669', fontWeight: 600 }">
+              {{ row.price ? `¥${row.price}` : '免费' }}
+            </span>
+            <span v-else>{{ cellText(row, c.key) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="170" fixed="right">
+          <template #default="{ row }">
+            <el-button link size="small" :type="row.status === 1 ? 'warning' : 'success'" @click="toggleStatus(row)">
+              {{ row.status === 1 ? '停用' : '启用' }}
+            </el-button>
+            <el-button link size="small" type="primary" @click="openEdit(row)">编辑</el-button>
+            <el-popconfirm title="确认删除？不可恢复" @confirm="removeRow(row)">
+              <template #reference>
+                <el-button link size="small" type="danger">删除</el-button>
+              </template>
+            </el-popconfirm>
+          </template>
+        </el-table-column>
+        <template #empty>
+          <el-empty description="暂无数据" :image-size="80" />
+        </template>
+      </el-table>
+      <div class="ft">
+        <span class="muted">共 {{ total }} 条</span>
+        <el-pagination
+          background
+          layout="prev, pager, next"
+          :page-size="size"
+          :total="total"
+          :current-page="page"
+          @current-change="load"
+        />
+      </div>
+    </el-card>
 
-    <!-- 编辑对话框（JSON 表单） -->
-    <div v-if="editing" class="mask" @click.self="editing = null">
-      <div class="dialog">
-        <h3>编辑 {{ tables.find(t => t.key === table)?.label }}</h3>
-        <div v-for="f in editableFields" :key="f.key" class="frow2">
-          <label class="flabel">{{ f.label }}</label>
-          <textarea
+    <!-- 编辑对话框 -->
+    <el-dialog v-model="editing" :title="`编辑 ${tables.find(t => t.key === table)?.label}`" width="620px" destroy-on-close>
+      <el-form label-width="100px" label-position="left">
+        <el-form-item v-for="f in editableFields" :key="f.key" :label="f.label">
+          <el-input
             v-if="f.json"
             v-model="editJson[f.key]"
-            rows="3"
-            class="mono"
+            type="textarea"
+            :rows="3"
             :placeholder="f.json"
-          ></textarea>
-          <input v-else v-model="editValues[f.key]" />
-        </div>
-        <div class="dlg-ft">
-          <button class="btn sm" @click="editing = null">取消</button>
-          <button class="btn primary sm" :disabled="saving" @click="save">{{ saving ? '保存中…' : '保存' }}</button>
-        </div>
-      </div>
-    </div>
+            style="font-family: monospace"
+          />
+          <el-input v-else v-model="editValues[f.key]" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editing = false">取消</el-button>
+        <el-button type="primary" :loading="saving" @click="save">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { inject } from 'vue'
+import { ElMessage } from 'element-plus'
 import { deleteRow, listRows, setStatus, updateRow } from '../api'
 
-const toast = inject('toast')
 const tables = [
   { key: 'developers', label: '开发者' },
   { key: 'experts', label: '专家' },
@@ -79,8 +108,11 @@ const q = ref('')
 const rows = ref([])
 const total = ref(0)
 const page = ref(1)
-const editing = ref(null)
+const size = 50
+const loading = ref(false)
+const editing = ref(false)
 const saving = ref(false)
+const editRow = ref(null)
 const editValues = ref({})
 const editJson = ref({})
 
@@ -88,36 +120,36 @@ const COLUMNS = {
   developers: [
     { key: 'username', label: '登录名' },
     { key: 'nickname', label: '昵称' },
-    { key: 'email', label: '邮箱' },
-    { key: 'status', label: '状态' },
-    { key: 'registered_at', label: '注册时间' },
-    { key: 'last_login_at', label: '最后登录' },
+    { key: 'email', label: '邮箱', width: 160 },
+    { key: 'status', label: '状态', width: 80 },
+    { key: 'registered_at', label: '注册时间', width: 150 },
+    { key: 'last_login_at', label: '最后登录', width: 150 },
   ],
   experts: [
-    { key: 'name', label: '名称' },
-    { key: 'expert_type', label: '类型' },
-    { key: 'domain', label: '领域' },
-    { key: 'version', label: '版本' },
+    { key: 'name', label: '名称', width: 150 },
+    { key: 'expert_type', label: '类型', width: 80 },
+    { key: 'domain', label: '领域', width: 90 },
+    { key: 'version', label: '版本', width: 70 },
     { key: 'developer_name', label: '开发者' },
-    { key: 'usage_count', label: '使用量' },
-    { key: 'price', label: '价格' },
-    { key: 'status', label: '状态' },
+    { key: 'usage_count', label: '使用量', width: 80 },
+    { key: 'price', label: '价格', width: 80 },
+    { key: 'status', label: '状态', width: 80 },
   ],
   skills: [
-    { key: 'name', label: '名称' },
-    { key: 'domain', label: '领域' },
-    { key: 'version', label: '版本' },
+    { key: 'name', label: '名称', width: 160 },
+    { key: 'domain', label: '领域', width: 90 },
+    { key: 'version', label: '版本', width: 70 },
     { key: 'developer_name', label: '开发者' },
-    { key: 'usage_count', label: '使用量' },
-    { key: 'price', label: '价格' },
-    { key: 'status', label: '状态' },
+    { key: 'usage_count', label: '使用量', width: 80 },
+    { key: 'price', label: '价格', width: 80 },
+    { key: 'status', label: '状态', width: 80 },
   ],
   connectors: [
-    { key: 'name', label: '名称' },
-    { key: 'version', label: '版本' },
+    { key: 'name', label: '名称', width: 160 },
+    { key: 'version', label: '版本', width: 70 },
     { key: 'developer_name', label: '开发者' },
-    { key: 'usage_count', label: '使用量' },
-    { key: 'status', label: '状态' },
+    { key: 'usage_count', label: '使用量', width: 80 },
+    { key: 'status', label: '状态', width: 80 },
   ],
 }
 const EDITABLE = {
@@ -156,9 +188,6 @@ const editableFields = computed(() => EDITABLE[table.value] ?? [])
 
 function cellText(row, key) {
   const v = row[key]
-  if (key === 'status') return v === 1 ? '正常' : '停用'
-  if (key === 'expert_type') return v === 2 ? '专家团' : '专家'
-  if (key === 'price') return v ? `¥${v}` : '免费'
   if (key.endsWith('_at')) {
     const d = v ? new Date(v) : null
     return d && !Number.isNaN(d.getTime()) ? d.toLocaleString('zh-CN') : '—'
@@ -168,33 +197,37 @@ function cellText(row, key) {
 
 async function load(p) {
   page.value = p
+  loading.value = true
   try {
-    const r = await listRows(table.value, { q: q.value.trim(), page: p })
+    const r = await listRows(table.value, { q: q.value.trim(), page: p, size })
     rows.value = r.items
     total.value = r.total
   } catch {
     rows.value = []
+  } finally {
+    loading.value = false
   }
 }
 
 async function toggleStatus(row) {
   try {
     await setStatus(table.value, row.id, row.status === 1 ? 10 : 1)
-    toast(row.status === 1 ? '已停用' : '已启用')
+    ElMessage.success(row.status === 1 ? '已停用' : '已启用')
     await load(page.value)
   } catch (e) {
-    toast(e?.response?.data?.detail || '操作失败')
+    ElMessage.error(e?.response?.data?.detail || '操作失败')
   }
 }
 
 function openEdit(row) {
-  editing.value = row
+  editRow.value = row
   editValues.value = {}
   editJson.value = {}
   for (const f of editableFields.value) {
     if (f.json) editJson.value[f.key] = JSON.stringify(row[f.key] ?? (f.key === 'config' ? {} : []), null, 2)
     else editValues.value[f.key] = row[f.key] ?? ''
   }
+  editing.value = true
 }
 
 async function save() {
@@ -206,7 +239,7 @@ async function save() {
     try {
       data[f.key] = JSON.parse(editJson.value[f.key] || (f.key === 'config' ? '{}' : '[]'))
     } catch {
-      toast(`${f.label} JSON 格式错误`)
+      ElMessage.error(`${f.label} JSON 格式错误`)
       saving.value = false
       return
     }
@@ -214,25 +247,24 @@ async function save() {
   for (const k of ['price']) if (k in data) data[k] = Number(data[k]) || 0
   if ('expert_type' in data) data.expert_type = Number(data.expert_type) === 2 ? 2 : 1
   try {
-    await updateRow(table.value, editing.value.id, data)
-    toast('已保存')
-    editing.value = null
+    await updateRow(table.value, editRow.value.id, data)
+    ElMessage.success('已保存')
+    editing.value = false
     await load(page.value)
   } catch (e) {
-    toast(e?.response?.data?.detail || '保存失败')
+    ElMessage.error(e?.response?.data?.detail || '保存失败')
   } finally {
     saving.value = false
   }
 }
 
 async function removeRow(row) {
-  if (!confirm(`删除「${row.name || row.username}」？不可恢复。`)) return
   try {
     await deleteRow(table.value, row.id)
-    toast('已删除')
+    ElMessage.success('已删除')
     await load(page.value)
   } catch (e) {
-    toast(e?.response?.data?.detail || '删除失败')
+    ElMessage.error(e?.response?.data?.detail || '删除失败')
   }
 }
 
@@ -240,38 +272,10 @@ onMounted(() => load(1))
 </script>
 
 <style scoped>
-.tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-.tab { padding: 9px 14px; font-size: 13.5px; color: var(--t3); cursor: pointer; border-bottom: 2px solid transparent; }
-.tab.on { color: var(--t1); border-bottom-color: var(--purple); font-weight: 580; }
-.q { margin-left: auto; width: 220px; }
-.tbl { width: 100%; border-collapse: collapse; }
-.tbl th {
-  text-align: left;
-  color: var(--t4);
-  font-weight: 520;
-  font-size: 12px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line2);
-  white-space: nowrap;
-}
-.tbl td { padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--t2); }
-.cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ops { text-align: right; white-space: nowrap; }
-.lk { color: var(--cyan); cursor: pointer; font-size: 12px; margin-left: 10px; }
-.lk:hover { text-decoration: underline; }
-.mask { position: fixed; inset: 0; background: rgba(20,22,30,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
-.dialog {
-  background: var(--bg1);
-  border-radius: 14px;
-  padding: 22px;
-  width: 560px;
-  max-width: calc(100vw - 40px);
-  max-height: 86vh;
-  overflow-y: auto;
-}
-.dialog h3 { font-size: 16px; margin-bottom: 10px; }
-.frow2 { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
-.flabel { width: 90px; flex-shrink: 0; font-size: 12.5px; color: var(--t3); padding-top: 9px; }
-.frow2 input, .frow2 textarea { flex: 1; }
-.dlg-ft { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.bar { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.bar :deep(.el-tabs) { flex: 1; }
+.bar :deep(.el-tabs__header) { margin-bottom: 0; }
+.tbl-card { border-radius: 14px; }
+.ft { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.muted { font-size: 12px; color: #98a1b0; }
 </style>

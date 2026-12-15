@@ -1,80 +1,91 @@
 <template>
   <div>
-    <div class="tabs">
-      <span
+    <div class="mb-5 flex items-center gap-1 border-b border-line">
+      <button
         v-for="t in tabs"
         :key="t.key"
-        class="tab"
-        :class="{ on: kind === t.key }"
+        class="-mb-px border-b-2 px-4 py-2.5 text-[13.5px] font-medium transition"
+        :class="kind === t.key ? 'border-brand text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'"
         @click="kind = t.key"
-      >{{ t.label }}（{{ items[t.key]?.length ?? 0 }}）</span>
-      <button class="btn primary sm" style="margin-left:auto" @click="openEdit(null)">＋ 发布{{ tabs.find(t => t.key === kind)?.label }}</button>
+      >{{ t.label }}（{{ items[t.key]?.length ?? 0 }}）</button>
+      <button
+        class="ml-auto rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white shadow-md shadow-brand/25 transition hover:bg-brand-dark"
+        @click="openEdit(null)"
+      >＋ 发布{{ tabs.find(t => t.key === kind)?.label }}</button>
     </div>
 
-    <div v-if="!(items[kind] || []).length" class="empty">
-      <div class="t">还没有{{ tabs.find(t => t.key === kind)?.label }}</div>
-      <div class="muted">点击右上角「发布」创建第一个作品，发布后出现在市场门户</div>
+    <div v-if="!(items[kind] || []).length" class="py-20 text-center">
+      <div class="text-4xl">📦</div>
+      <div class="mt-3 text-[15px] font-semibold text-ink-2">还没有{{ tabs.find(t => t.key === kind)?.label }}</div>
+      <div class="mt-1 text-xs text-ink-3">点击右上角「发布」创建第一个作品，发布后出现在市场门户</div>
     </div>
-    <div v-else class="list">
-      <div v-for="it in items[kind]" :key="it.id" class="card row">
-        <div class="row-main">
-          <div class="row-hd">
-            <b>{{ it.name }}</b>
-            <span class="tag purple">v{{ it.version }}</span>
-            <span v-if="it.expert_type === 2" class="tag amber">专家团</span>
-            <span class="tag" :class="it.status === 1 ? 'green' : 'red'">{{ it.status === 1 ? '正常' : '已停用' }}</span>
-            <span v-if="it.has_package" class="tag cyan">已传包</span>
+
+    <div v-else class="flex flex-col gap-3">
+      <div
+        v-for="it in items[kind]"
+        :key="it.id"
+        class="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition hover:border-brand/50 hover:shadow-md"
+      >
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <b class="text-[14.5px]">{{ it.name }}</b>
+            <span class="rounded-full bg-violet-50 px-2 py-0.5 text-[10.5px] font-semibold text-brand">v{{ it.version }}</span>
+            <span v-if="it.expert_type === 2" class="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700">专家团</span>
+            <span class="rounded-full px-2 py-0.5 text-[10.5px] font-semibold" :class="it.status === 1 ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'">
+              {{ it.status === 1 ? '正常' : '已停用' }}
+            </span>
+            <span v-if="it.has_package" class="rounded-full bg-cyan-50 px-2 py-0.5 text-[10.5px] font-medium text-cyan-700">已传包</span>
           </div>
-          <div class="muted desc">{{ it.description || '暂无描述' }}</div>
-          <div class="muted">slug: <span class="mono">{{ it.slug }}</span> · ⬇ {{ it.usage_count }} · {{ it.price ? `¥${it.price}` : '免费' }}</div>
+          <div class="mt-1 truncate text-xs text-ink-3">{{ it.description || '暂无描述' }}</div>
+          <div class="mt-1 text-[11px] text-ink-3">
+            slug: <span class="font-mono">{{ it.slug }}</span> · ⬇ {{ it.usage_count }} · {{ it.price ? `¥${it.price}` : '免费' }}
+          </div>
         </div>
-        <div class="row-ops">
-          <label class="btn sm">
+        <div class="flex shrink-0 flex-wrap justify-end gap-1.5">
+          <label class="btn-line">
             {{ uploading === it.id ? '上传中…' : '上传安装包' }}
-            <input type="file" accept=".zip" style="display:none" :disabled="uploading === it.id" @change="(e) => doUpload(it, e)" />
+            <input type="file" accept=".zip" class="hidden" :disabled="uploading === it.id" @change="(e) => doUpload(it, e)" />
           </label>
-          <button class="btn sm" @click="openEdit(it)">编辑</button>
-          <button class="btn sm" @click="copyInstall(it)">安装链接</button>
-          <button class="btn sm danger" @click="remove(it)">删除</button>
+          <button class="btn-line" @click="openEdit(it)">编辑</button>
+          <button class="btn-line" @click="copyInstall(it)">安装链接</button>
+          <button class="btn-line text-red-600 hover:border-red-300 hover:text-red-600" @click="remove(it)">删除</button>
         </div>
       </div>
     </div>
 
     <!-- 编辑/发布对话框 -->
-    <div v-if="editing" class="mask" @click.self="editing = null">
-      <div class="dialog">
-        <h3>{{ editing.id ? '编辑' : '发布' }}{{ tabs.find(t => t.key === kind)?.label }}</h3>
-        <input v-model="form.name" placeholder="名称（必填）" />
-        <textarea v-model="form.description" rows="3" placeholder="描述（能力、适用场景）"></textarea>
-        <div class="frow">
-          <input v-model="tagsText" placeholder="标签（逗号分隔）" />
-          <input v-model="form.domain" placeholder="领域（如 biomedical）" style="max-width:160px" />
+    <div v-if="editing" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4" @click.self="editing = null">
+      <div class="flex max-h-[86vh] w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        <h3 class="text-base font-bold">{{ editing.id ? '编辑' : '发布' }}{{ tabs.find(t => t.key === kind)?.label }}</h3>
+        <input v-model="form.name" class="ipt" placeholder="名称（必填）" />
+        <textarea v-model="form.description" rows="3" class="ipt" placeholder="描述（能力、适用场景）"></textarea>
+        <div class="flex gap-2">
+          <input v-model="tagsText" class="ipt" placeholder="标签（逗号分隔）" />
+          <input v-model="form.domain" class="ipt max-w-40" placeholder="领域（如 biomedical）" />
         </div>
-        <div class="frow">
-          <input v-model="form.version" placeholder="版本" style="max-width:110px" />
-          <input v-model.number="form.price" type="number" min="0" step="0.01" placeholder="价格（0=免费）" style="max-width:140px" />
-          <select v-if="kind === 'experts'" v-model.number="form.expert_type">
+        <div class="flex gap-2">
+          <input v-model="form.version" class="ipt max-w-28" placeholder="版本" />
+          <input v-model.number="form.price" type="number" min="0" step="0.01" class="ipt max-w-36" placeholder="价格（0=免费）" />
+          <select v-if="kind === 'experts'" v-model.number="form.expert_type" class="ipt">
             <option :value="1">类型：专家</option>
             <option :value="2">类型：专家团</option>
           </select>
         </div>
-        <textarea
-          v-model="promptsText"
-          rows="3"
-          placeholder="示例提示词（每行一个）"
-        ></textarea>
+        <textarea v-model="promptsText" rows="3" class="ipt" placeholder="示例提示词（每行一个）"></textarea>
         <textarea
           v-if="kind === 'connectors'"
           v-model="configText"
           rows="3"
-          class="mono"
+          class="ipt font-mono text-xs"
           placeholder='连接器配置 JSON（如 {"url": "http://...", "headers": {}}）'
         ></textarea>
-        <div class="dlg-ft">
-          <button class="btn sm" @click="editing = null">取消</button>
-          <button class="btn primary sm" :disabled="saving || !form.name.trim()" @click="save">
-            {{ saving ? '保存中…' : '保存' }}
-          </button>
+        <div class="mt-1 flex justify-end gap-2">
+          <button class="btn-line" @click="editing = null">取消</button>
+          <button
+            class="rounded-lg bg-brand px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50"
+            :disabled="saving || !form.name?.trim()"
+            @click="save"
+          >{{ saving ? '保存中…' : '保存' }}</button>
         </div>
       </div>
     </div>
@@ -193,29 +204,11 @@ onMounted(load)
 </script>
 
 <style scoped>
-.tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
-.tab { padding: 9px 14px; font-size: 13.5px; color: var(--t3); cursor: pointer; border-bottom: 2px solid transparent; }
-.tab.on { color: var(--t1); border-bottom-color: var(--purple); font-weight: 580; }
-.list { display: flex; flex-direction: column; gap: 10px; }
-.row { display: flex; align-items: center; gap: 12px; }
-.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.row-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row-ops { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
-.mask { position: fixed; inset: 0; background: rgba(20,22,30,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
-.dialog {
-  background: var(--bg1);
-  border-radius: 14px;
-  padding: 22px;
-  width: 560px;
-  max-width: calc(100vw - 40px);
-  max-height: 86vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+@reference "../styles.css";
+.ipt {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand;
 }
-.dialog h3 { font-size: 16px; }
-.frow { display: flex; gap: 8px; }
-.dlg-ft { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.btn-line {
+  @apply inline-flex cursor-pointer items-center rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink-2 transition hover:border-brand hover:text-brand;
+}
 </style>

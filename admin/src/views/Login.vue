@@ -1,39 +1,46 @@
 <template>
-  <div class="auth">
-    <div class="card box">
-      <h1>管理后台登录</h1>
-      <p class="muted">BioAgent 应用市场运营管理</p>
-      <input v-model="username" placeholder="管理员账号" @keydown.enter="submit" />
-      <input v-model="password" type="password" placeholder="密码" @keydown.enter="submit" />
-      <div v-if="error" class="err">{{ error }}</div>
-      <button class="btn primary" style="justify-content:center" :disabled="loading" @click="submit">
-        {{ loading ? '请稍候…' : '登 录' }}
-      </button>
-    </div>
+  <div class="wrap">
+    <el-card class="box" shadow="never">
+      <div class="hd2">
+        <div class="icon">⚙</div>
+        <h2>管理后台登录</h2>
+        <p>BioAgent 应用市场运营管理</p>
+      </div>
+      <el-form @submit.prevent="submit">
+        <el-form-item>
+          <el-input v-model="username" size="large" placeholder="管理员账号" @keydown.enter="submit" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="password" size="large" type="password" show-password placeholder="密码" @keydown.enter="submit" />
+        </el-form-item>
+        <el-button type="primary" size="large" style="width: 100%" :loading="loading" @click="submit">
+          登 录
+        </el-button>
+      </el-form>
+    </el-card>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { adminLogin } from '../api'
 
 const router = useRouter()
 const username = ref('')
 const password = ref('')
-const error = ref('')
 const loading = ref(false)
 
 async function submit() {
-  if (loading.value) return
-  error.value = ''
+  if (loading.value || !username.value || !password.value) return
   loading.value = true
   try {
     const r = await adminLogin(username.value, password.value)
     localStorage.setItem('biomarket_admin_token', r.token)
     router.push('/')
   } catch (e) {
-    error.value = e?.response?.data?.detail || '登录失败'
+    ElMessage.error(e?.response?.data?.detail || '登录失败')
   } finally {
     loading.value = false
   }
@@ -41,8 +48,10 @@ async function submit() {
 </script>
 
 <style scoped>
-.auth { display: flex; justify-content: center; padding-top: 60px; }
-.box { width: 360px; display: flex; flex-direction: column; gap: 12px; padding: 28px; }
-.box h1 { font-size: 19px; font-weight: 640; }
-.err { color: var(--red); font-size: 12.5px; }
+.wrap { display: flex; justify-content: center; padding-top: 80px; }
+.box { width: 380px; border-radius: 14px; }
+.hd2 { text-align: center; margin-bottom: 18px; }
+.hd2 .icon { font-size: 34px; }
+.hd2 h2 { margin: 6px 0 2px; font-size: 18px; color: #171a23; }
+.hd2 p { margin: 0; font-size: 12px; color: #98a1b0; }
 </style>

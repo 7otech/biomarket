@@ -1,17 +1,27 @@
 <template>
-  <div>
-    <header class="hd">
-      <div class="hd-in">
-        <router-link to="/" class="logo">🧬 BioAgent 应用市场</router-link>
-        <span class="sub">专家 · 技能 · 连接器</span>
-        <span style="flex:1"></span>
-        <a class="btn sm" :href="devUrl" target="_blank">开发者入驻 →</a>
+  <div class="min-h-screen">
+    <header class="sticky top-0 z-20 border-b border-line bg-white/80 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5">
+        <router-link to="/" class="text-[17px] font-bold tracking-tight hover:no-underline">
+          <span class="mr-1">🧬</span>BioAgent <span class="text-brand">应用市场</span>
+        </router-link>
+        <span class="hidden text-xs text-ink-3 sm:inline">专家 · 技能 · 连接器</span>
+        <span class="flex-1"></span>
+        <a
+          class="rounded-lg border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink-2 transition hover:border-brand hover:text-brand"
+          :href="devUrl"
+          target="_blank"
+        >开发者入驻 →</a>
       </div>
     </header>
-    <main class="main">
+    <main class="mx-auto max-w-6xl px-5 pb-20">
       <router-view />
     </main>
-    <div v-if="toast" class="toast">{{ toast }}</div>
+    <transition name="fade">
+      <div v-if="toast" class="fixed left-1/2 top-5 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-2.5 text-sm text-white shadow-xl">
+        {{ toast }}
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -33,32 +43,7 @@ function showToast(msg) {
 provide('toast', showToast)
 </script>
 
-<style scoped>
-.hd {
-  background: var(--bg1);
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-.hd-in {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.logo {
-  font-size: 17px;
-  font-weight: 640;
-  color: var(--t1);
-}
-.logo:hover { text-decoration: none; }
-.sub { color: var(--t4); font-size: 12px; }
-.main {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 24px 20px 60px;
-}
+<style>
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

@@ -1,20 +1,24 @@
 <template>
-  <div>
-    <header class="hd">
-      <div class="hd-in">
-        <span class="logo">🛠 开发者中心</span>
-        <span class="sub">BioAgent 应用市场</span>
-        <span style="flex:1"></span>
+  <div class="min-h-screen">
+    <header class="border-b border-line bg-white">
+      <div class="mx-auto flex max-w-5xl items-center gap-3 px-5 py-3.5">
+        <span class="text-[16px] font-bold tracking-tight">🛠 开发者中心</span>
+        <span class="hidden text-xs text-ink-3 sm:inline">BioAgent 应用市场</span>
+        <span class="flex-1"></span>
         <template v-if="me">
-          <span class="muted">👤 {{ me.nickname || me.username }}</span>
-          <button class="btn sm" @click="logout">退出</button>
+          <span class="text-xs text-ink-3">👤 {{ me.nickname || me.username }}</span>
+          <button class="rounded-lg border border-line px-3 py-1.5 text-xs text-ink-2 transition hover:border-brand hover:text-brand" @click="logout">退出</button>
         </template>
       </div>
     </header>
-    <main class="main">
+    <main class="mx-auto max-w-5xl px-5 pb-20">
       <router-view @logged-in="loadMe" />
     </main>
-    <div v-if="toast" class="toast">{{ toast }}</div>
+    <transition name="fade">
+      <div v-if="toast" class="fixed left-1/2 top-5 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-2.5 text-sm text-white shadow-xl">
+        {{ toast }}
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -50,17 +54,7 @@ function logout() {
 onMounted(loadMe)
 </script>
 
-<style scoped>
-.hd { background: var(--bg1); border-bottom: 1px solid var(--line); }
-.hd-in {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 13px 20px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.logo { font-size: 16px; font-weight: 640; }
-.sub { color: var(--t4); font-size: 12px; }
-.main { max-width: 1000px; margin: 0 auto; padding: 24px 20px 60px; }
+<style>
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>
